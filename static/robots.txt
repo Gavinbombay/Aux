@@ -1,0 +1,32 @@
+# Social crawlers may fetch the gate HTML + /og.* for link previews.
+# Keep /api closed. Google stays noindex via the page meta.
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /api/
+
+User-agent: Facebot
+Allow: /
+Disallow: /api/
+
+User-agent: Twitterbot
+Allow: /
+Disallow: /api/
+
+User-agent: WhatsApp
+Allow: /
+Disallow: /api/
+
+User-agent: Slackbot
+Allow: /
+Disallow: /api/
+
+User-agent: Discordbot
+Allow: /
+Disallow: /api/
+
+User-agent: TelegramBot
+Allow: /
+Disallow: /api/
+
+User-agent: *
+Disallow: /api/

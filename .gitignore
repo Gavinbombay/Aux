@@ -1,0 +1,14 @@
+.env
+*.db
+*.db-wal
+*.db-shm
+*.pyc
+__pycache__/
+.pytest_cache/
+media/
+pin.json
+setup_token.txt
+youtube_oauth.json
+youtube_tokens.json
+*.tar.gz
+*.zip

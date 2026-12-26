@@ -1,0 +1,1772 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100C20">
+  <meta name="description" content="AUX is Creator's creative studio for music, thumbnails, YouTube video planning, MyCraft, and memory.">
+  <meta property="og:title" content="AUX | Creator's Creator Studio">
+  <meta property="og:description" content="Make songs, sound effects, 16:9 thumbnails, plan YouTube videos, and check MyCraft with AUX.">
+  <meta property="og:image" content="./og.png">
+  <link rel="icon" type="image/svg+xml" href="./looplet.svg">
+  <link rel="apple-touch-icon" href="./og-square.png">
+  <title>AUX | Creator's Creator Studio</title>
+  <link rel="stylesheet" href="./fonts.css?v=67">
+  <link rel="stylesheet" href="./styles.css?v=67">
+  <script src="./presence.js?v=67" defer></script>
+  <script src="./app.js?v=67" defer></script>
+  <script src="./aux-studio.js?v=67" defer></script>
+  <script src="./aux-youtube.js?v=67" defer></script>
+  <script src="./aux-clips.js?v=67b" defer></script>
+  <script src="./aux-world.js?v=67" defer></script>
+</head>
+<body>
+  <div class="voxel-bg" aria-hidden="true"></div>
+
+  <!-- 4-Digit Family PIN Gate -->
+  <main id="gate" class="gate-screen" aria-label="AUX PIN Unlock">
+    <section class="gate-card">
+      <div class="gate-brand">
+        <img src="./looplet.svg" alt="AUX mark" class="gate-logo" width="32" height="36">
+        <span class="gate-badge">AUX v2.0</span>
+      </div>
+
+      <button type="button" id="orbWrap" class="orb-wrap orb-wrap-gate" aria-label="Tap AUX to say hi">
+        <canvas id="orb" width="160" height="160"></canvas>
+      </button>
+
+      <h1 id="gateTitle" class="gate-title">Hey Creator!</h1>
+      <p id="gateSubtitle" class="gate-subtitle">Enter your 4-digit PIN to open your creator studio.</p>
+
+      <div id="pinSetupTokenWrap" class="pin-setup-token-wrap hidden">
+        <label for="pinSetupTokenInput" class="field-label-sm">One-Time Setup Token (from setup_token.txt)</label>
+        <input id="pinSetupTokenInput" class="text-input pin-setup-token-input" type="password" autocomplete="off" placeholder="Paste server setup token">
+      </div>
+
+      <div id="pinDots" class="pin-dots" role="status" aria-live="polite" aria-label="PIN digits entered">
+        <span class="pin-dot" data-dot="0"></span>
+        <span class="pin-dot" data-dot="1"></span>
+        <span class="pin-dot" data-dot="2"></span>
+        <span class="pin-dot" data-dot="3"></span>
+      </div>
+
+      <p id="gateError" class="gate-error" role="alert" aria-live="assertive"></p>
+
+      <div id="keypad" class="keypad" role="group" aria-label="4-digit PIN keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-btn-util" data-action="clear">Clear</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-btn-util" data-action="back" aria-label="Delete last digit">Back</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unlocked 5-Tab Creator Portal -->
+  <div id="portal" class="portal hidden" aria-hidden="true">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-cluster">
+          <img src="./looplet.svg" alt="AUX" class="topbar-logo" width="28" height="32">
+          <div class="brand-text">
+            <span class="brand-name">AUX</span>
+            <span class="brand-sub">Creator Studio</span>
+          </div>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Main Studio Tabs">
+          <button type="button" class="nav-pill is-active" data-tab="ask">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5z"/></svg>
+            <span>Ask AUX</span>
+          </button>
+          <button type="button" class="nav-pill" data-tab="studio">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+            <span>Song Lab</span>
+          </button>
+          <button type="button" class="nav-pill nav-pill-video" data-tab="clips">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9.5h18M8 5l2 4.5M14 5l2 4.5M10.5 12.2l4 2.2-4 2.2v-4.4z"/></svg>
+            <span>Video Editor</span>
+          </button>
+          <button type="button" class="nav-pill" data-tab="vault">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 15h6"/></svg>
+            <span>My Vault</span>
+            <span id="vaultNavCount" class="nav-count hidden">0</span>
+          </button>
+          <button type="button" class="nav-pill" data-tab="youtube">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2l5.5 2.8-5.5 2.8V9.2z"/></svg>
+            <span>YouTube</span>
+          </button>
+          <button type="button" class="nav-pill" data-tab="world">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            <span>MyCraft &amp; Brain</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="topbarEngineBadge" class="status-pill status-purple engine-badge hidden" title="AUX Brain Engine"></span>
+          <button type="button" id="openStudioSetupBtn" class="btn btn-ghost btn-sm" aria-label="Open Studio Setup">Setup</button>
+          <button type="button" id="lockBtn" class="btn btn-ghost btn-sm" aria-label="Lock AUX">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            <span>Lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <!-- TAB 1: ASK AUX (R16-A Kid-First Above-Fold Layout) -->
+      <section id="tab-ask" class="tab-panel is-active" data-panel="ask" aria-label="Ask AUX">
+        <div class="agent-hero agent-hero-compact card">
+          <button type="button" id="agentOrbWrap" class="orb-wrap orb-wrap-agent" aria-label="High five AUX">
+            <canvas id="agentOrb" width="96" height="96"></canvas>
+          </button>
+          <div class="agent-hero-copy">
+            <div class="agent-hero-top">
+              <h2 class="section-title">Ask AUX</h2>
+              <span id="agentStatusBadge" class="status-pill status-teal">Ready to create</span>
+              <span id="agentEngineBadge" class="status-pill status-purple engine-badge hidden" title="Active Brain Engine"></span>
+              <button type="button" id="newChatBtn" class="btn btn-ghost btn-sm new-chat-btn hidden" aria-label="Start a fresh Ask AUX chat" aria-pressed="false">New Chat</button>
+            </div>
+            <p id="agentHeroLine" class="muted-copy">Tap an idea below or type anything you want to make or plan!</p>
+          </div>
+        </div>
+
+        <div id="starterBar" class="starter-chips" aria-label="Quick starter ideas"></div>
+
+        <div id="chatFeed" class="chat-feed is-empty" aria-live="polite"></div>
+
+        <form id="chatForm" class="chat-composer card" novalidate>
+          <label for="chatInput" class="sr-only">Message AUX</label>
+          <input id="chatInput" class="text-input chat-input" type="text" placeholder="Ask AUX anything... (like: Make an upbeat boss song!)" autocomplete="off" maxlength="600">
+          <button type="submit" id="chatSendBtn" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+
+      <!-- TAB 2: SONG LAB -->
+      <section id="tab-studio" class="tab-panel" data-panel="studio" aria-label="Song Lab">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title">Song Lab</h2>
+            <p class="muted-copy">Pick a vibe, tell AUX what it's about, and hit Make It!</p>
+          </div>
+          <button type="button" id="studioJumpVaultBtn" class="btn btn-ghost btn-sm">Open My Vault</button>
+        </div>
+
+        <form id="studioForm" class="studio-composer card" novalidate>
+          <div id="remixBanner" class="remix-banner hidden" role="status">
+            <span id="remixBannerText" class="status-pill status-teal">Remixing track</span>
+            <button type="button" id="clearRemixBtn" class="btn btn-ghost btn-sm">Clear Remix</button>
+          </div>
+          <div class="studio-step">
+            <label for="studioSoundsLike" class="field-label">1. I want a song that sounds like...</label>
+            <div id="vibePills" class="pill-grid" role="group" aria-label="Music vibes">
+              <button type="button" class="vibe-pill" data-vibe="Chiptune Boss">Chiptune Boss</button>
+              <button type="button" class="vibe-pill" data-vibe="Epic Orchestral">Epic Orchestral</button>
+              <button type="button" class="vibe-pill" data-vibe="Chill Lo-Fi">Chill Lo-Fi</button>
+              <button type="button" class="vibe-pill" data-vibe="Arcade Synthwave">Arcade Synthwave</button>
+              <button type="button" class="vibe-pill" data-vibe="Clean Gaming Phonk">Clean Gaming Phonk</button>
+              <button type="button" class="vibe-pill" data-vibe="Acoustic Adventure">Acoustic Adventure</button>
+              <button type="button" class="vibe-pill" data-vibe="Rock Energy">Rock Energy</button>
+            </div>
+            <input id="studioSoundsLike" class="text-input" type="text" placeholder="Tap a vibe above or type your own style..." maxlength="240">
+          </div>
+
+          <div class="studio-step">
+            <label for="studioAbout" class="field-label">2. And it's about...</label>
+            <textarea id="studioAbout" class="text-area" rows="2" placeholder="escaping the Warden with half a heart left" maxlength="400"></textarea>
+          </div>
+
+          <div class="studio-options-grid">
+            <div class="studio-option-block">
+              <span class="field-label">3. What are we making?</span>
+              <div id="modePills" class="pill-grid" role="radiogroup" aria-label="Creation mode">
+                <button type="button" class="mode-pill is-selected" data-mode="vocal_song" aria-checked="true" role="radio">Song with Vocals</button>
+                <button type="button" class="mode-pill" data-mode="instrumental_beat" aria-checked="false" role="radio">Background Beat</button>
+                <button type="button" class="mode-pill" data-mode="sfx" aria-checked="false" role="radio">Sound Effect</button>
+                <button type="button" class="mode-pill" data-mode="voice_intro" aria-checked="false" role="radio">Voice Intro</button>
+              </div>
+            </div>
+
+            <div class="studio-option-block">
+              <span class="field-label">4. How long?</span>
+              <div id="durationPills" class="pill-grid pill-grid-compact" role="radiogroup" aria-label="Track duration">
+                <button type="button" class="dur-pill" data-duration="15" aria-checked="false" role="radio">15s</button>
+                <button type="button" class="dur-pill is-selected" data-duration="30" aria-checked="true" role="radio">30s</button>
+                <button type="button" class="dur-pill" data-duration="60" aria-checked="false" role="radio">60s</button>
+                <button type="button" class="dur-pill" data-duration="90" aria-checked="false" role="radio">90s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-meta-row">
+            <div class="field-group">
+              <label for="studioTitle" class="field-label-sm">Track Name (optional)</label>
+              <input id="studioTitle" class="text-input" type="text" placeholder="Warden Escape Anthem" maxlength="100">
+            </div>
+            <div class="field-group">
+              <label for="studioProjectSelect" class="field-label-sm">Link to YouTube Video (optional)</label>
+              <select id="studioProjectSelect" class="select-input">
+                <option value="">Not linked yet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lyrics-drawer">
+            <div class="lyrics-drawer-head">
+              <button type="button" id="toggleLyricsBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="lyricsPanel">
+                Write / Edit Lyrics
+              </button>
+              <div class="vault-actions-row">
+                <button type="button" id="cowriteLyricsBtn" class="btn btn-primary btn-sm">
+                  Co-Write Lyrics (gpt-6-luna)
+                </button>
+                <button type="button" id="generateLyricsBtn" class="btn btn-teal btn-sm">
+                  Write Lyrics For Me
+                </button>
+              </div>
+            </div>
+            <div id="lyricsPanel" class="lyrics-panel hidden">
+              <label for="studioLyrics" class="sr-only">Song lyrics</label>
+              <textarea id="studioLyrics" class="text-area" rows="5" placeholder="Write your own verse or chorus, or tap Write Lyrics For Me!" maxlength="2000"></textarea>
+              <p id="lyricsMeta" class="helper-note"></p>
+              <div class="vault-actions-row">
+                <button type="button" id="copyStudioSheetBtn" class="btn btn-ghost btn-sm">Copy Song Sheet</button>
+                <button type="button" id="dlStudioSheetBtn" class="btn btn-teal btn-sm">Download Song Sheet (.txt)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-submit-row">
+            <button type="submit" id="makeMusicBtn" class="btn btn-make">
+              Make It!
+            </button>
+          </div>
+        </form>
+
+        <div id="studioJobStage" class="job-stage hidden" aria-live="polite"></div>
+        <div id="studioResultStage" class="result-stage hidden" aria-live="polite"></div>
+      </section>
+
+      <!-- TAB 3: VIDEO EDITOR (Top-level Upload + Hands-On Clip Studio) -->
+      <section id="tab-clips" class="tab-panel" data-panel="clips" aria-label="Video Editor">
+        <div class="panel-header vault-panel-header clip-compact-header">
+          <div class="clip-header-title-row">
+            <h2 class="section-title">Video Editor</h2>
+            <span id="clipCountPill" class="status-pill status-purple">0 / 5 clips</span>
+            <span id="clipDraftPill" class="status-pill status-teal hidden">Draft Saved</span>
+            <span id="clipEnginePill" class="status-pill status-teal">Studio Ready</span>
+          </div>
+          <div class="vault-header-right">
+            <button type="button" id="clipsJumpYoutubeBtn" class="btn btn-ghost btn-sm">YouTube Studio</button>
+          </div>
+        </div>
+
+        <section id="clipStudioCard" class="card clip-studio-card" aria-label="Video Editor">
+
+          <!-- R37: Safe Mom's-House Reload Draft Resume Bar (pure DOM rendered) -->
+          <div id="clipDraftResumeBar" class="clip-draft-resume hidden" role="region" aria-label="Resume last Clip Studio edit"></div>
+
+          <!-- R36: 1-Tap Starter Recipe Strip (pure DOM rendered) -->
+          <div class="clip-recipe-bar">
+            <span class="field-label-sm">1-Tap Starter Recipes</span>
+            <div id="clipRecipeStrip" class="clip-recipe-strip" role="group" aria-label="Clip Studio starter recipes"></div>
+          </div>
+
+          <div class="clip-studio-shell">
+            <!-- Left (Desktop >=960px) / Top (Mobile <=959px): Preview Stage + Trim + Clip Strip -->
+            <div class="clip-preview-pane">
+              <div id="clipVideoStage" class="clip-video-stage">
+                <div id="clipEmptyStage" class="clip-empty-stage">
+                  <p class="clip-empty-title">Drop Gameplay Videos Here</p>
+                  <button type="button" id="clipStageUploadBtn" class="btn btn-teal clip-stage-upload-btn">+ Upload Gameplay Video</button>
+                  <p class="muted-copy">MP4, MOV, or WebM up to 256 MB each. Plays right away!</p>
+                </div>
+                <video id="clipPreviewVideo" class="clip-preview-video hidden" controls playsinline></video>
+                <div id="clipLiveOverlay" class="clip-live-overlay" aria-hidden="true"></div>
+                <div id="clipRecCountdown" class="clip-rec-countdown hidden" aria-live="assertive"></div>
+                <audio id="clipBgmAudio" class="hidden"></audio>
+              </div>
+
+              <div id="clipTransportBar" class="clip-transport-bar" role="toolbar" aria-label="Playback and split controls">
+                <button type="button" id="clipPlayPauseBtn" class="btn btn-ghost btn-sm clip-tr-btn" aria-label="Play or pause preview" disabled>
+                  <svg class="clip-tr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5L8 5.5z"/></svg>
+                  <span id="clipPlayPauseLbl">Play</span>
+                </button>
+                <span id="clipTimecodeReadout" class="clip-timecode" aria-live="off">0:00.0 / 0:00.0</span>
+                <button type="button" id="clipSplitBtn" class="btn btn-teal btn-sm clip-tr-btn" aria-label="Split clip at playhead" disabled>
+                  <svg class="clip-tr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8L20 19M8.5 16L20 5"/></svg>
+                  <span>Split</span>
+                </button>
+                <div class="clip-aspect-mini" role="group" aria-label="Video aspect ratio">
+                  <button type="button" class="clip-aspect-pill is-selected" data-clip-aspect="16:9" aria-pressed="true">16:9</button>
+                  <button type="button" class="clip-aspect-pill" data-clip-aspect="9:16" aria-pressed="false">9:16</button>
+                </div>
+              </div>
+
+              <div id="clipVisualTimeline" class="clip-vtimeline" aria-label="Visual multi-track timeline"></div>
+
+              <div id="clipCueTrack" class="clip-cue-track hidden" aria-label="Timeline effect markers"></div>
+
+              <div id="clipTrimBar" class="clip-trim-bar hidden">
+                <div class="clip-trim-head">
+                  <span class="plan-label">Trim Clip</span>
+                  <span id="clipTrimReadout" class="helper-note">Pick a clip to trim Start and End.</span>
+                </div>
+                <div class="clip-trim-sliders">
+                  <label class="clip-range-field">
+                    <span class="field-label-sm">Start</span>
+                    <input id="clipInRange" class="clip-range-input" type="range" min="0" max="10" step="0.1" value="0" disabled>
+                  </label>
+                  <label class="clip-range-field">
+                    <span class="field-label-sm">End</span>
+                    <input id="clipOutRange" class="clip-range-input" type="range" min="0.2" max="10" step="0.1" value="10" disabled>
+                  </label>
+                </div>
+                <div class="clip-trim-btns">
+                  <button type="button" id="clipSetStartBtn" class="btn btn-ghost btn-sm" disabled>Set Start Here</button>
+                  <button type="button" id="clipSetEndBtn" class="btn btn-ghost btn-sm" disabled>Set End Here</button>
+                </div>
+              </div>
+
+              <div id="clipSeqSection" class="clip-seq-section">
+                <div class="clip-seq-head">
+                  <span id="clipSeqLabel" class="plan-label">Clip Order (1 to 5 clips)</span>
+                  <div class="clip-seq-head-actions">
+                    <button type="button" id="clipUndoBtn" class="btn btn-ghost btn-sm clip-undo-btn" disabled>Undo</button>
+                    <button type="button" id="clipClearProjectBtn" class="btn btn-ghost btn-sm clip-undo-btn" aria-label="Clear Project" disabled>Clear Project</button>
+                  </div>
+                </div>
+                <div id="clipSequenceStrip" class="clip-seq-strip" role="list" aria-label="Clip sequence"></div>
+              </div>
+              <p id="clipShortcutLegend" class="clip-shortcut-legend">Keys: Space Play - [ Start - ] End - Ctrl+Z Undo</p>
+            </div>
+
+            <!-- Right (Desktop >=960px) / Bottom Sheet (Mobile <=959px): Tactile Tool Tabs + Single Active Panel -->
+            <div class="clip-tools-pane">
+              <div class="clip-tool-tabs" role="tablist" aria-label="Video Editor tools">
+                <button type="button" class="clip-tab-btn is-active" data-clip-tab="clips" role="tab" aria-selected="true">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/></svg>
+                  <span class="clip-tab-lbl">Clips</span>
+                </button>
+                <button type="button" class="clip-tab-btn" data-clip-tab="speed" role="tab" aria-selected="false">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 108 8"/><path d="M12 12l4-4M12 4l2.5 2.5"/></svg>
+                  <span class="clip-tab-lbl">Speed</span>
+                </button>
+                <button type="button" class="clip-tab-btn" data-clip-tab="voice" role="tab" aria-selected="false">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/></svg>
+                  <span class="clip-tab-lbl">Voice</span>
+                </button>
+                <button type="button" class="clip-tab-btn" data-clip-tab="pip" role="tab" aria-selected="false">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="5" rx="1"/></svg>
+                  <span class="clip-tab-lbl">PiP &amp; SFX</span>
+                </button>
+                <button type="button" class="clip-tab-btn" data-clip-tab="captions" role="tab" aria-selected="false">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M8 19h8"/></svg>
+                  <span class="clip-tab-lbl">Text</span>
+                </button>
+                <button type="button" class="clip-tab-btn" data-clip-tab="music" role="tab" aria-selected="false">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+                  <span class="clip-tab-lbl">Music</span>
+                </button>
+                <button type="button" class="clip-tab-btn clip-tab-build" data-clip-tab="build" role="tab" aria-selected="false">
+                  <svg class="clip-tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                  <span class="clip-tab-lbl">Export</span>
+                </button>
+              </div>
+
+              <div id="clipPanelClips" class="clip-tool-panel" data-clip-panel="clips">
+                <div class="clip-add-group">
+                  <button type="button" id="clipAddFileBtn" class="btn btn-teal">+ Upload Gameplay Clip</button>
+                  <input id="clipFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple class="hidden" aria-label="Choose gameplay video clips from your device">
+                  <p class="helper-note">MP4, MOV, or WebM up to 256 MB each. Plays right away before uploading!</p>
+                </div>
+                <div class="field-group">
+                  <label for="clipVaultPicker" class="field-label-sm">Or Add an Uploaded Clip From My Vault</label>
+                  <div class="input-action-row clip-inline-row">
+                    <select id="clipVaultPicker" class="select-input">
+                      <option value="">Pick a saved Vault video...</option>
+                    </select>
+                    <button type="button" id="clipAddVaultBtn" class="btn btn-ghost btn-sm">Add</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="clipPanelSpeed" class="clip-tool-panel hidden" data-clip-panel="speed">
+                <div class="field-group">
+                  <span class="field-label-sm">Clip Speed</span>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="Clip speed">
+                    <button type="button" class="style-pill" data-clip-speed="0.5" aria-pressed="false" disabled>0.5x Slow</button>
+                    <button type="button" class="style-pill is-selected" data-clip-speed="1" aria-pressed="true" disabled>1x Normal</button>
+                    <button type="button" class="style-pill" data-clip-speed="2" aria-pressed="false" disabled>2x Fast</button>
+                    <button type="button" class="style-pill" data-clip-speed="4" aria-pressed="false" disabled>4x Hyper</button>
+                  </div>
+                </div>
+                <div class="clip-toggle-stack">
+                  <button type="button" id="clipReplayToggle" class="style-pill clip-toggle-btn" aria-pressed="false" disabled>Instant Slow-Mo Replay (0.5x): OFF</button>
+                  <button type="button" id="clipZoomToggle" class="style-pill clip-toggle-btn" aria-pressed="false" disabled>1.35x Zoom Punch: OFF</button>
+                </div>
+              </div>
+
+              <div id="clipPanelVoice" class="clip-tool-panel hidden" data-clip-panel="voice">
+                <div class="clip-add-group">
+                  <div class="vault-actions-row">
+                    <button type="button" id="clipVoStartBtn" class="btn btn-teal">Record Voice-Over (3-2-1)</button>
+                    <button type="button" id="clipVoStopBtn" class="btn btn-danger btn-sm hidden" disabled>Stop Recording</button>
+                    <button type="button" id="clipVoClearBtn" class="btn btn-ghost btn-sm">Clear</button>
+                  </div>
+                  <p id="clipVoStatus" class="helper-note">Optional: Record live commentary or pick a Vault voice clip.</p>
+                </div>
+                <div id="clipVoPreviewWrap" class="hidden">
+                  <audio id="clipVoPreviewAudio" class="clip-vo-audio" controls></audio>
+                </div>
+                <div class="field-group">
+                  <label for="clipVoVaultSelect" class="field-label-sm">Or Pick a Saved Voice Clip From My Vault</label>
+                  <select id="clipVoVaultSelect" class="select-input">
+                    <option value="">None (or record live with mic above)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <span class="field-label-sm">Voice FX Preset</span>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="Voice FX preset">
+                    <button type="button" class="style-pill is-selected" data-vo-preset="clean" aria-pressed="true">Clean</button>
+                    <button type="button" class="style-pill" data-vo-preset="radio" aria-pressed="false">Radio</button>
+                    <button type="button" class="style-pill" data-vo-preset="cave_echo" aria-pressed="false">Cave Echo</button>
+                    <button type="button" class="style-pill" data-vo-preset="boss" aria-pressed="false">Boss</button>
+                  </div>
+                </div>
+                <div class="clip-trim-sliders">
+                  <label class="clip-range-field">
+                    <span class="field-label-sm">Start At (sec)</span>
+                    <input id="clipVoOffsetInput" class="text-input clip-title-input" type="number" min="0" max="300" step="0.5" value="0">
+                  </label>
+                  <label class="clip-range-field">
+                    <span class="field-label-sm">Voice Volume (<span id="clipVoVolLabel">100%</span>)</span>
+                    <input id="clipVoVolRange" class="clip-range-input" type="range" min="20" max="150" step="5" value="100">
+                  </label>
+                </div>
+              </div>
+
+              <div id="clipPanelPip" class="clip-tool-panel hidden" data-clip-panel="pip">
+                <div class="field-group">
+                  <span class="field-label-sm">Picture-in-Picture Layout</span>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="PiP mode">
+                    <button type="button" class="style-pill is-selected" data-pip-mode="off" aria-pressed="true">Off</button>
+                    <button type="button" class="style-pill" data-pip-mode="corner" aria-pressed="false">Corner PiP</button>
+                    <button type="button" class="style-pill" data-pip-mode="shorts_split" aria-pressed="false">9:16 Shorts Split</button>
+                  </div>
+                </div>
+                <div class="vault-actions-row">
+                  <button type="button" id="clipCamStartBtn" class="btn btn-teal btn-sm">Record Facecam</button>
+                  <button type="button" id="clipCamStopBtn" class="btn btn-danger btn-sm hidden" disabled>Stop Cam</button>
+                  <button type="button" id="clipPipClearBtn" class="btn btn-ghost btn-sm hidden">Clear PiP</button>
+                </div>
+                <video id="clipCamLiveVideo" class="clip-cam-live hidden" muted playsinline></video>
+                <p id="clipPipStatus" class="helper-note">PiP is OFF. Choose Corner PiP or 9:16 Shorts Split.</p>
+                <div class="field-group">
+                  <label for="clipPipVaultSelect" class="field-label-sm">Or Pick a Vault Clip, Cover, or Avatar</label>
+                  <select id="clipPipVaultSelect" class="select-input">
+                    <option value="">Pick a Vault clip, cover, or avatar...</option>
+                  </select>
+                </div>
+                <div id="clipPipCornerOpts" class="clip-pip-opts hidden">
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="PiP corner">
+                    <button type="button" class="style-pill" data-pip-corner="tl" aria-pressed="false">Top Left</button>
+                    <button type="button" class="style-pill is-selected" data-pip-corner="tr" aria-pressed="true">Top Right</button>
+                    <button type="button" class="style-pill" data-pip-corner="bl" aria-pressed="false">Bottom Left</button>
+                    <button type="button" class="style-pill" data-pip-corner="br" aria-pressed="false">Bottom Right</button>
+                  </div>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="PiP size">
+                    <button type="button" class="style-pill" data-pip-size="small" aria-pressed="false">Small</button>
+                    <button type="button" class="style-pill is-selected" data-pip-size="medium" aria-pressed="true">Medium</button>
+                    <button type="button" class="style-pill" data-pip-size="big" aria-pressed="false">Big</button>
+                  </div>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="PiP border">
+                    <button type="button" class="style-pill is-selected" data-pip-border="purple" aria-pressed="true">Purple</button>
+                    <button type="button" class="style-pill" data-pip-border="teal" aria-pressed="false">Teal</button>
+                    <button type="button" class="style-pill" data-pip-border="gold" aria-pressed="false">Gold</button>
+                    <button type="button" class="style-pill" data-pip-border="none" aria-pressed="false">No Border</button>
+                  </div>
+                </div>
+                <hr class="clip-divider">
+                <div class="field-group">
+                  <span class="field-label-sm">1-Tap Arcade Starter Soundboard (plays &amp; stamps at playhead!)</span>
+                  <div id="clipSfxPadGrid" class="clip-sfx-pad-grid" role="group" aria-label="Built-in arcade starter soundboard pads"></div>
+                </div>
+                <div class="field-group">
+                  <label for="clipSfxSelect" class="field-label-sm">Or Drop Custom SFX From My Vault (up to 8 total)</label>
+                  <div class="input-action-row clip-inline-row">
+                    <select id="clipSfxSelect" class="select-input">
+                      <option value="">Generate or save an SFX clip in Song Lab first...</option>
+                    </select>
+                    <button type="button" id="clipSfxDropBtn" class="btn btn-teal btn-sm">+ Drop Here</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <div class="clip-trim-head">
+                    <label for="clipSfxVolRange" class="field-label-sm">SFX Volume</label>
+                    <span id="clipSfxVolLabel" class="helper-note">80%</span>
+                  </div>
+                  <input id="clipSfxVolRange" class="clip-range-input" type="range" min="10" max="120" step="5" value="80">
+                </div>
+                <div id="clipSfxList" class="clip-cue-list" aria-live="polite"></div>
+              </div>
+
+              <div id="clipPanelCaptions" class="clip-tool-panel hidden" data-clip-panel="captions">
+                <div class="field-group">
+                  <span class="field-label-sm">1-Tap Pop Caption Presets</span>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="Pop Caption presets">
+                    <button type="button" class="style-pill" data-cap-preset="HALF A HEART!">HALF A HEART!</button>
+                    <button type="button" class="style-pill" data-cap-preset="WAIT FOR IT...">WAIT FOR IT...</button>
+                    <button type="button" class="style-pill" data-cap-preset="GG!">GG!</button>
+                    <button type="button" class="style-pill" data-cap-preset="OH NO!">OH NO!</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="clipCapTextInput" class="field-label-sm">Or Custom Pop Caption</label>
+                  <input id="clipCapTextInput" class="text-input clip-title-input" type="text" maxlength="42" autocomplete="off" placeholder="e.g. CLUTCH SAVE!">
+                </div>
+                <div class="clip-trim-sliders">
+                  <label class="clip-range-field">
+                    <span class="field-label-sm">Start (sec)</span>
+                    <input id="clipCapStartInput" class="text-input clip-title-input" type="number" min="0" max="299" step="0.5" placeholder="Now">
+                  </label>
+                  <label class="clip-range-field">
+                    <span class="field-label-sm">End (sec)</span>
+                    <input id="clipCapEndInput" class="text-input clip-title-input" type="number" min="0.5" max="300" step="0.5" placeholder="+2.5s">
+                  </label>
+                </div>
+                <div class="vault-actions-row">
+                  <button type="button" id="clipCapUseTimeBtn" class="btn btn-ghost btn-sm">Use Current Time (+2.5s)</button>
+                  <button type="button" id="clipCapAddBtn" class="btn btn-teal btn-sm">+ Add Pop Caption</button>
+                </div>
+                <div id="clipCaptionsList" class="clip-cue-list" aria-live="polite"></div>
+              </div>
+
+              <div id="clipPanelMusic" class="clip-tool-panel hidden" data-clip-panel="music">
+                <div class="field-group">
+                  <span class="field-label-sm">Video Shape</span>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="Video aspect ratio">
+                    <button type="button" class="style-pill is-selected" data-clip-aspect="16:9" aria-pressed="true">16:9 YouTube</button>
+                    <button type="button" class="style-pill" data-clip-aspect="9:16" aria-pressed="false">9:16 Short</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="clipBgmSelect" class="field-label-sm">Background Song From My Vault</label>
+                  <select id="clipBgmSelect" class="select-input">
+                    <option value="">No background music (keep gameplay sound)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <div class="clip-trim-head">
+                    <label for="clipBgmVolume" class="field-label-sm">Music Volume</label>
+                    <span id="clipBgmVolLabel" class="helper-note">25%</span>
+                  </div>
+                  <input id="clipBgmVolume" class="clip-range-input" type="range" min="0" max="100" step="5" value="25">
+                </div>
+                <button type="button" id="clipDuckToggle" class="style-pill clip-toggle-btn is-selected" aria-pressed="true">Voice-Priority Auto-Ducking: ON</button>
+                <div class="field-group">
+                  <span class="field-label-sm">Between Clips</span>
+                  <div class="pill-grid pill-grid-compact" role="group" aria-label="Clip transition">
+                    <button type="button" class="style-pill is-selected" data-clip-transition="cut" aria-pressed="true">Clean Cut</button>
+                    <button type="button" class="style-pill" data-clip-transition="fade" aria-pressed="false">Smooth Fade</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="clipPanelBuild" class="clip-tool-panel hidden" data-clip-panel="build">
+                <div class="field-group">
+                  <label for="clipTitleInput" class="field-label-sm">Video Name</label>
+                  <input id="clipTitleInput" class="text-input clip-title-input" type="text" maxlength="100" autocomplete="off" placeholder="e.g. Warden Escape Highlight Reel">
+                </div>
+                <p id="clipBuildSummary" class="helper-note">Add at least 1 clip in Clips &amp; Trim first.</p>
+                <button type="button" id="clipBuildBtn" class="btn btn-make" disabled>Build My Video (.mp4)</button>
+                <div id="clipProgressWrap" class="clip-progress-wrap hidden" aria-live="polite">
+                  <progress id="clipProgressFill" class="clip-progress-bar" max="100" value="0"></progress>
+                  <span id="clipProgressLabel" class="helper-note"></span>
+                </div>
+                <div id="clipStudioStatus" class="clip-status-banner hidden" role="status" aria-live="polite"></div>
+                <div id="clipBuildResult" class="clip-build-result hidden" aria-live="polite"></div>
+
+                <hr class="clip-divider">
+                <div id="clipChaptersSection" class="clip-chapters-box">
+                  <div class="clip-trim-head">
+                    <span class="field-label-sm">Timeline-to-YouTube Chapters</span>
+                    <button type="button" id="clipAutoChaptersBtn" class="btn btn-teal btn-sm">Auto-Build YouTube Chapters</button>
+                  </div>
+                  <div id="clipChaptersPreview" class="clip-chapters-preview hidden" aria-live="polite"></div>
+                </div>
+
+                <hr class="clip-divider">
+                <div class="clip-coach-box">
+                  <label for="clipCoachNotes" class="field-label-sm">Optional: Ask AUX Coach for Edit Ideas</label>
+                  <div class="input-action-row">
+                    <input id="clipCoachNotes" class="text-input clip-title-input" type="text" maxlength="400" autocomplete="off" placeholder="What happened in this clip? (optional)">
+                    <button type="button" id="clipCoachBtn" class="btn btn-ghost btn-sm">Ask AUX Coach</button>
+                  </div>
+                  <div id="clipCoachOutput" class="clip-coach-output hidden" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 4: MY VAULT (R14-A Songs-First Layout) -->
+      <section id="tab-vault" class="tab-panel" data-panel="vault" aria-label="My Vault">
+        <div class="panel-header vault-panel-header">
+          <div>
+            <h2 class="section-title">My Vault</h2>
+            <p class="muted-copy">Your creations stay here for 10 days so you can save them.</p>
+          </div>
+          <div class="vault-header-right">
+            <span id="vaultPinnedPill" class="status-pill status-teal hidden">Pinned 0/5</span>
+            <span id="vaultSummaryPill" class="status-pill status-purple">0 items</span>
+            <button type="button" id="vaultUploadClipBtn" class="btn btn-teal btn-sm">+ Upload Video</button>
+            <button type="button" id="refreshVaultBtn" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+        </div>
+
+        <!-- R14-A: Sleek Single-Line Vault Toolbar + Collapsible Filters & Studio Tools -->
+        <div id="vaultFilterDock" class="vault-filter-controls card">
+          <div class="vault-toolbar-row">
+            <label for="vaultSearchInput" class="sr-only">Search Vault items</label>
+            <input id="vaultSearchInput" class="text-input vault-search-input" type="search" placeholder="Search songs, sounds, covers..." maxlength="80" autocomplete="off">
+            <button type="button" id="vaultFiltersToggleBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="vaultFiltersDrawer">Filters</button>
+            <button type="button" id="vaultStudioToolsToggleBtn" class="btn btn-primary btn-sm" aria-expanded="false" aria-controls="vaultStudioToolsDrawer">Studio tools</button>
+          </div>
+
+          <div id="vaultFiltersDrawer" class="vault-filters-drawer hidden">
+            <div class="vault-search-row">
+              <button type="button" id="vaultPinnedOnlyBtn" class="filter-chip filter-chip-teal" data-pinned-only="1" aria-pressed="false">Pinned (0)</button>
+              <button type="button" id="vaultExpiringSoonBtn" class="filter-chip filter-chip-amber" data-expiring-soon="1" aria-pressed="false">Expiring Soon (&lt;3d) (0)</button>
+              <div class="vault-sort-wrap">
+                <label for="vaultSortSelect" class="field-label-sm">Sort</label>
+                <select id="vaultSortSelect" class="select-input vault-sort-select" aria-label="Sort Vault items">
+                  <option value="newest">Newest</option>
+                  <option value="expiring_soon">Expiring Soon</option>
+                  <option value="pinned_first">Pinned First</option>
+                </select>
+              </div>
+            </div>
+            <div id="vaultFilterBar" class="filter-bar" role="tablist" aria-label="Filter Vault items">
+              <button type="button" class="filter-chip is-active" data-kind="all">All (0)</button>
+              <button type="button" class="filter-chip" data-kind="songs">Songs (0)</button>
+              <button type="button" class="filter-chip" data-kind="loops">Loops (0)</button>
+              <button type="button" class="filter-chip" data-kind="voice_fx">Voice FX (0)</button>
+              <button type="button" class="filter-chip" data-kind="sfx">Sound Effects (0)</button>
+              <button type="button" class="filter-chip" data-kind="covers">Covers (0)</button>
+              <button type="button" class="filter-chip" data-kind="pack_icons">Pack Icons (0)</button>
+              <button type="button" class="filter-chip" data-kind="videos">Videos (0)</button>
+            </div>
+          </div>
+
+          <div id="vaultStudioToolsDrawer" class="studio-tools-drawer hidden">
+            <div class="studio-tools-launcher" role="group" aria-label="Studio tools launcher">
+              <button type="button" class="studio-tool-btn" data-studio-tool="milestonesCard" aria-expanded="false" aria-controls="milestonesCard">Creator Badges</button>
+              <button type="button" class="studio-tool-btn" data-studio-tool="soundboardCard" aria-expanded="false" aria-controls="soundboardCard">9-Pad Soundboard</button>
+              <button type="button" class="studio-tool-btn" data-studio-tool="mixIntroCard" aria-expanded="false" aria-controls="mixIntroCard">Mix Channel Intro</button>
+              <button type="button" class="studio-tool-btn" data-studio-tool="sfxPackCard" aria-expanded="false" aria-controls="sfxPackCard">3-SFX Pack</button>
+              <button type="button" class="studio-tool-btn" data-studio-tool="packIconCard" aria-expanded="false" aria-controls="packIconCard">Pack Icon Cropper</button>
+              <button type="button" class="studio-tool-btn" data-studio-tool="albumPackCard" aria-expanded="false" aria-controls="albumPackCard">Album Builder</button>
+            </div>
+
+            <div id="vaultActiveToolBar" class="active-tool-bar hidden">
+              <span id="vaultActiveToolLabel" class="plan-label">Studio Tool</span>
+              <button type="button" id="closeStudioToolBtn" class="btn btn-ghost btn-sm">Close tool</button>
+            </div>
+
+            <div id="vaultStudioToolsHost" class="studio-tools-host">
+              <!-- Honest Creator Badges Shelf (R7-A) -->
+              <section id="milestonesCard" class="card milestones-card studio-tool-panel hidden">
+                <div class="card-head-row">
+                  <div>
+                    <h3 class="card-title">Creator Badges</h3>
+                    <p class="muted-copy">Real badges earned from the music, loops, packs, and videos you created. Your badges stay forever!</p>
+                  </div>
+                  <span id="milestonesCountBadge" class="status-pill status-amber">0 earned</span>
+                </div>
+                <div id="milestonesGrid" class="milestones-grid"></div>
+              </section>
+
+              <!-- 9-Pad Live Soundboard (R7-D) -->
+              <section id="soundboardCard" class="card soundboard-card studio-tool-panel hidden">
+                <div class="card-head-row">
+                  <div>
+                    <h3 class="card-title">9-Pad Live Soundboard</h3>
+                    <p class="muted-copy">Tap pads fast for live sound effects, drops, and beats while filming!</p>
+                  </div>
+                  <div class="vault-badges">
+                    <button type="button" id="toggleSoundboardEditBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="soundboardEditor">Edit Pads</button>
+                    <button type="button" id="stopAllPadsBtn" class="btn btn-danger btn-sm">Stop All Pads</button>
+                  </div>
+                </div>
+                <div id="soundboardGrid" class="soundboard-grid" role="group" aria-label="9-Pad Live Soundboard"></div>
+                <div id="soundboardEditor" class="soundboard-editor hidden">
+                  <span class="plan-label">Assign Sounds to Pads (Saved Automatically)</span>
+                  <div id="soundboardEditRows" class="inline-stack"></div>
+                  <div class="vault-actions-row">
+                    <button type="button" id="saveSoundboardBtn" class="btn btn-teal btn-sm">Save Pad Layout</button>
+                    <button type="button" id="closeSoundboardEditBtn" class="btn btn-ghost btn-sm">Done</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Mix Channel Intro (R2-D) -->
+              <section id="mixIntroCard" class="card vault-tool-card studio-tool-panel hidden">
+                <div class="card-head-row">
+                  <div>
+                    <h3 class="card-title">Mix Channel Intro</h3>
+                    <p class="muted-copy">Pick a Voice + Music Beat and AUX lowers the music automatically while you talk!</p>
+                  </div>
+                  <span class="status-pill status-teal">Auto-Duck</span>
+                </div>
+                <form id="mixIntroForm" class="inline-stack" novalidate>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label for="mixVoiceSelect" class="field-label-sm">Voice Clip</label>
+                      <select id="mixVoiceSelect" class="select-input">
+                        <option value="">Make a Voice Intro first...</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label for="mixBedSelect" class="field-label-sm">Music Beat</label>
+                      <select id="mixBedSelect" class="select-input">
+                        <option value="">Make a Beat or Song first...</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="input-action-row">
+                    <label for="mixTitleInput" class="sr-only">Mixed intro name</label>
+                    <input id="mixTitleInput" class="text-input" type="text" placeholder="Optional name (e.g. Epic Channel Intro Mix)" maxlength="100">
+                    <button type="submit" id="mixIntroBtn" class="btn btn-make btn-make-sm">Mix Channel Intro</button>
+                  </div>
+                </form>
+              </section>
+
+              <!-- 3-SFX Minecraft Pack (R2-D) -->
+              <section id="sfxPackCard" class="card vault-tool-card studio-tool-panel hidden">
+                <div class="card-head-row">
+                  <div>
+                    <h3 class="card-title">3-SFX Minecraft Pack</h3>
+                    <p class="muted-copy">Map up to 3 Vault sounds to iconic Minecraft sound events for Java or Bedrock!</p>
+                  </div>
+                  <span class="status-pill status-purple">Java + Bedrock</span>
+                </div>
+                <div class="sfx-slots-grid">
+                  <div class="field-group sfx-slot-card">
+                    <label for="sfxSlotLevelUp" class="field-label-sm">Level Up</label>
+                    <select id="sfxSlotLevelUp" class="select-input" data-sfx-slot="level_up">
+                      <option value="">Skip this slot</option>
+                    </select>
+                    <div class="sfx-slot-audition-row">
+                      <button type="button" class="btn btn-ghost btn-sm" data-sfx-audition="java" data-sfx-slot-id="level_up">Audition Java</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-sfx-audition="bedrock" data-sfx-slot-id="level_up">Audition Bedrock</button>
+                    </div>
+                  </div>
+                  <div class="field-group sfx-slot-card">
+                    <label for="sfxSlotBoss" class="field-label-sm">Boss Entrance</label>
+                    <select id="sfxSlotBoss" class="select-input" data-sfx-slot="boss_entrance">
+                      <option value="">Skip this slot</option>
+                    </select>
+                    <div class="sfx-slot-audition-row">
+                      <button type="button" class="btn btn-ghost btn-sm" data-sfx-audition="java" data-sfx-slot-id="boss_entrance">Audition Java</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-sfx-audition="bedrock" data-sfx-slot-id="boss_entrance">Audition Bedrock</button>
+                    </div>
+                  </div>
+                  <div class="field-group sfx-slot-card">
+                    <label for="sfxSlotVictory" class="field-label-sm">Victory Fanfare</label>
+                    <select id="sfxSlotVictory" class="select-input" data-sfx-slot="victory_fanfare">
+                      <option value="">Skip this slot</option>
+                    </select>
+                    <div class="sfx-slot-audition-row">
+                      <button type="button" class="btn btn-ghost btn-sm" data-sfx-audition="java" data-sfx-slot-id="victory_fanfare">Audition Java</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-sfx-audition="bedrock" data-sfx-slot-id="victory_fanfare">Audition Bedrock</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="vault-actions-row">
+                  <button type="button" id="dlSfxJavaBtn" class="btn btn-teal btn-sm">Java 3-SFX (.zip)</button>
+                  <button type="button" id="dlSfxBedrockBtn" class="btn btn-primary btn-sm">Bedrock 3-SFX (.mcpack)</button>
+                </div>
+                <div id="sfxAuditionStatus" class="audition-status hidden" aria-live="polite"></div>
+                <div id="sfxPlaysoundBox" class="playsound-card">
+                  <span class="plan-label">Copy-Only /playsound Commands</span>
+                  <div id="sfxPlaysoundList" class="playsound-list"></div>
+                </div>
+              </section>
+
+              <!-- 256x256 Minecraft Pack Icon Square Cropper (R10-D) -->
+              <section id="packIconCard" class="card vault-tool-card studio-tool-panel hidden">
+                <div class="card-head-row">
+                  <div>
+                    <h3 class="card-title">Minecraft Pack Icon Cropper (256x256)</h3>
+                    <p class="muted-copy">Pick any Vault cover art, drag &amp; zoom your favorite square crop, and save a crisp 256x256 icon for your Java &amp; Bedrock packs!</p>
+                  </div>
+                  <span class="status-pill status-teal">256x256 PNG</span>
+                </div>
+                <div class="pack-icon-layout">
+                  <div class="pack-icon-controls">
+                    <div class="field-group">
+                      <label for="packIconSourceSelect" class="field-label-sm">1. Pick Cover Thumbnail from Vault</label>
+                      <select id="packIconSourceSelect" class="select-input">
+                        <option value="">Make a 16:9 thumbnail in YouTube tab first...</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label for="packIconZoom" class="field-label-sm">2. Zoom Crop (drag the square preview to center!)</label>
+                      <div class="input-action-row">
+                        <input id="packIconZoom" class="pack-icon-zoom" type="range" min="1" max="2.5" step="0.05" value="1">
+                        <button type="button" id="packIconResetBtn" class="btn btn-ghost btn-sm">Center</button>
+                      </div>
+                    </div>
+                    <div class="input-action-row">
+                      <label for="packIconTitleInput" class="sr-only">Pack icon name</label>
+                      <input id="packIconTitleInput" class="text-input" type="text" placeholder="Optional icon name (e.g. Warden Disc Icon)" maxlength="100">
+                      <button type="button" id="savePackIconBtn" class="btn btn-make btn-make-sm">Save Pack Icon</button>
+                    </div>
+                  </div>
+                  <div class="pack-icon-preview-col">
+                    <span class="field-label-sm">Drag to Pan (256x256)</span>
+                    <canvas id="packIconCanvas" class="pack-icon-canvas" width="256" height="256" aria-label="256x256 pack icon crop preview"></canvas>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Multi-Song Minecraft Soundtrack Album Pack Builder (R4-D) -->
+              <section id="albumPackCard" class="card vault-tool-card studio-tool-panel hidden">
+                <div class="card-head-row">
+                  <div>
+                    <h3 class="card-title">Soundtrack Album Pack Builder</h3>
+                    <p class="muted-copy">Bundle 2 to 12 Vault songs onto unique Minecraft music discs in ONE Java (.zip) or Bedrock (.mcpack) album!</p>
+                  </div>
+                  <div class="vault-badges">
+                    <span id="albumCountBadge" class="status-pill status-purple">0 / 12 tracks</span>
+                    <button type="button" id="albumAddRowBtn" class="btn btn-ghost btn-sm">+ Add Track</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="albumIconSelect" class="field-label-sm">Custom Pack Icon (optional 256x256 icon)</label>
+                  <select id="albumIconSelect" class="select-input">
+                    <option value="">Default Astra Pack Icon</option>
+                  </select>
+                </div>
+                <div id="albumRowsList" class="album-rows-list"></div>
+                <p id="albumErrorNote" class="gate-error hidden" role="alert"></p>
+                <div id="albumAuditionStatus" class="audition-status hidden" aria-live="polite"></div>
+                <div class="vault-actions-row">
+                  <button type="button" id="inspectAlbumBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="albumInspectDrawer">Inspect Album Manifest</button>
+                  <button type="button" id="dlAlbumJavaBtn" class="btn btn-teal btn-sm">Album Java (.zip)</button>
+                  <button type="button" id="dlAlbumBedrockBtn" class="btn btn-primary btn-sm">Album Bedrock (.mcpack)</button>
+                </div>
+                <div id="albumInspectDrawer" class="album-inspect-drawer hidden" aria-live="polite"></div>
+              </section>
+            </div>
+
+            <!-- R19-C: Calm Takeout Backup inside Vault Studio Tools -->
+            <div class="takeout-strip">
+              <span class="helper-note">Want a full backup before the 10-day timer?</span>
+              <button type="button" id="takeoutVaultBtn" class="btn btn-ghost btn-sm" data-aux-takeout="1">Download All My Stuff (.zip)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- R20-C: Conditional <72h Expiring Soon Reminder Strip (strictly hidden when 0 items!) -->
+        <div id="vaultExpiringStrip" class="vault-expiring-strip hidden" role="status" aria-live="polite">
+          <span id="vaultExpiringStripText" class="vault-expiring-text"></span>
+          <div class="vault-expiring-actions">
+            <button type="button" id="reviewExpiringBtn" class="btn btn-ghost btn-sm">Review Expiring</button>
+            <button type="button" id="backupExpiringVaultBtn" class="btn btn-teal btn-sm" data-aux-takeout="1">Back up entire vault (.zip)</button>
+          </div>
+        </div>
+
+        <div id="vaultList" class="vault-grid"></div>
+      </section>
+
+      <!-- TAB 4: YOUTUBE (R15-A Videos-First + 6-Tool Wrapped Switcher) -->
+      <section id="tab-youtube" class="tab-panel" data-panel="youtube" aria-label="YouTube">
+        <div class="panel-header vault-panel-header">
+          <div>
+            <h2 class="section-title">YouTube Studio</h2>
+            <p class="muted-copy">Open a video or pick a creator tool below.</p>
+          </div>
+          <div class="vault-header-right">
+            <span id="ytCountBadge" class="status-pill status-purple">0 videos</span>
+            <button type="button" id="ytUploadClipBtn" class="btn btn-teal btn-sm">Upload &amp; Edit Video</button>
+            <button type="button" id="newVideoBtn" class="btn btn-primary btn-sm">+ New Video</button>
+          </div>
+        </div>
+
+        <!-- R15-A + R30: Wrapped 6-Tool Secondary Launcher incl. Kid-Simple Clip Studio -->
+        <div id="ytToolsDock" class="yt-tools-dock card">
+          <div id="ytToolsLauncher" class="studio-tools-launcher yt-tools-grid-6" role="group" aria-label="YouTube creator tools">
+            <button type="button" id="openClipStudioBtn" class="studio-tool-btn studio-tool-btn-accent" data-yt-tool="clipStudioCard" aria-expanded="false" aria-controls="clipStudioCard">Upload &amp; Edit Video</button>
+            <button type="button" class="studio-tool-btn" data-yt-tool="thumbMakerCard" aria-expanded="false" aria-controls="thumbMakerCard">Make Cover</button>
+            <button type="button" class="studio-tool-btn" data-yt-tool="thumbStampCard" aria-expanded="false" aria-controls="thumbStampCard">Stamp Cover</button>
+            <button type="button" class="studio-tool-btn" data-yt-tool="thumbAbCard" aria-expanded="false" aria-controls="thumbAbCard">Compare Covers</button>
+            <button type="button" class="studio-tool-btn" data-yt-tool="visualizerCard" aria-expanded="false" aria-controls="visualizerCard">Make Music Video</button>
+            <button type="button" class="studio-tool-btn" data-yt-tool="ytContinuityCard" aria-expanded="false" aria-controls="ytContinuityCard">Series Memory</button>
+          </div>
+
+          <div id="ytActiveToolBar" class="active-tool-bar hidden">
+            <span id="ytActiveToolLabel" class="plan-label">YouTube Tool</span>
+            <button type="button" id="closeYtToolBtn" class="btn btn-ghost btn-sm">Close tool</button>
+          </div>
+
+          <div id="ytToolsHost" class="studio-tools-host">
+            <!-- New Video Idea Composer Drawer -->
+            <form id="newVideoForm" class="card yt-new-form yt-tool-panel hidden" novalidate>
+              <div class="card-head-row">
+                <h3 class="card-title">Start a New Video Idea</h3>
+                <button type="button" id="closeNewVideoBtn" class="btn btn-ghost btn-sm">Cancel</button>
+              </div>
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="newVideoTitle" class="field-label-sm">Video Title</label>
+                  <input id="newVideoTitle" class="text-input" type="text" placeholder="I Survived 100 Seconds Against the Warden!" maxlength="120" required>
+                </div>
+                <div class="field-group">
+                  <label for="newVideoTopic" class="field-label-sm">What happens in this video?</label>
+                  <input id="newVideoTopic" class="text-input" type="text" placeholder="Deep Dark survival challenge with custom boss music" maxlength="240">
+                </div>
+              </div>
+              <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary">Save Video Idea</button>
+                <button type="button" id="saveAndPlanBtn" class="btn btn-teal">Save + Help Me Plan It</button>
+              </div>
+            </form>
+
+            <!-- 16:9 Thumbnail Maker -->
+            <section id="thumbMakerCard" class="card thumb-maker yt-tool-panel hidden">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">16:9 Thumbnail Maker</h3>
+                  <p class="muted-copy">Describe your YouTube cover art and AUX will paint a bright 16:9 thumbnail!</p>
+                </div>
+                <span class="status-pill status-teal">16:9 PNG</span>
+              </div>
+
+              <form id="thumbForm" class="thumb-form" novalidate>
+                <div class="field-group">
+                  <label for="thumbPrompt" class="field-label-sm">What should be in your thumbnail?</label>
+                  <textarea id="thumbPrompt" class="text-area" rows="2" placeholder="A glowing voxel hero leaping over neon purple crystals with a diamond sword, bright exciting YouTube lighting" maxlength="400"></textarea>
+                </div>
+
+                <div class="pill-grid pill-grid-compact" id="thumbStylePills" role="group" aria-label="Thumbnail style">
+                  <button type="button" class="style-pill is-selected" data-style="Epic Gaming">Epic Gaming</button>
+                  <button type="button" class="style-pill" data-style="Voxel Neon">Voxel Neon</button>
+                  <button type="button" class="style-pill" data-style="Comic Pop">Comic Pop</button>
+                  <button type="button" class="style-pill" data-style="Mystery Glow">Mystery Glow</button>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="thumbTitle" class="field-label-sm">Thumbnail Name (optional)</label>
+                    <input id="thumbTitle" class="text-input" type="text" placeholder="Warden Thumbnail" maxlength="100">
+                  </div>
+                  <div class="field-group">
+                    <label for="thumbProjectSelect" class="field-label-sm">Link to Video (optional)</label>
+                    <select id="thumbProjectSelect" class="select-input">
+                      <option value="">Not linked yet</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-actions-row">
+                  <button type="submit" id="makeThumbBtn" class="btn btn-make btn-make-sm">Make 16:9 Thumbnail</button>
+                </div>
+              </form>
+
+              <div id="thumbJobStage" class="job-stage hidden" aria-live="polite"></div>
+              <div id="thumbResultStage" class="thumb-result hidden" aria-live="polite"></div>
+            </section>
+
+            <!-- Canvas-2D Thumbnail Text Stamp Composer (R4-E) -->
+            <section id="thumbStampCard" class="card thumb-stamp-card yt-tool-panel hidden">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">Thumbnail Text Stamp</h3>
+                  <p class="muted-copy">Stamp bold, crisp YouTube hook words right onto any 16:9 cover thumbnail in your Vault!</p>
+                </div>
+                <span class="status-pill status-teal">1280x720 PNG</span>
+              </div>
+
+              <div class="stamp-layout">
+                <div class="stamp-controls">
+                  <div class="field-group">
+                    <label for="stampCoverSelect" class="field-label-sm">1. Pick Cover Thumbnail from Vault</label>
+                    <select id="stampCoverSelect" class="select-input">
+                      <option value="">Make a 16:9 thumbnail first...</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="stampTextInput" class="field-label-sm">2. Big Hook Text (short &amp; punchy!)</label>
+                    <input id="stampTextInput" class="text-input" type="text" placeholder="HALF A HEART!" maxlength="60">
+                    <p id="stampOverflowNote" class="stamp-warn hidden" role="status">Tip: Keep hook text short (2 to 4 words) so it stays huge and readable on phones!</p>
+                  </div>
+
+                  <div class="viz-toggle-grid">
+                    <div class="field-group">
+                      <span class="field-label-sm">3. Layout Preset</span>
+                      <div id="stampLayoutPills" class="pill-grid pill-grid-compact" role="radiogroup" aria-label="Text layout preset">
+                        <button type="button" class="style-pill is-selected" data-stamp-layout="bottom_left_safe" role="radio" aria-checked="true">Bottom-Left Safe</button>
+                        <button type="button" class="style-pill" data-stamp-layout="top_banner" role="radio" aria-checked="false">Top Banner</button>
+                        <button type="button" class="style-pill" data-stamp-layout="bottom_banner" role="radio" aria-checked="false">Bottom Banner</button>
+                        <button type="button" class="style-pill" data-stamp-layout="top_left" role="radio" aria-checked="false">Top Left</button>
+                      </div>
+                    </div>
+
+                    <div class="field-group">
+                      <span class="field-label-sm">4. Neon Color</span>
+                      <div id="stampColorPills" class="pill-grid pill-grid-compact" role="radiogroup" aria-label="Text neon color">
+                        <button type="button" class="style-pill is-selected" data-stamp-color="teal" role="radio" aria-checked="true">Teal Pop</button>
+                        <button type="button" class="style-pill" data-stamp-color="gold" role="radio" aria-checked="false">Gold Rush</button>
+                        <button type="button" class="style-pill" data-stamp-color="violet" role="radio" aria-checked="false">Violet Glow</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <label class="safe-zone-toggle" for="stampShowGuideCheck">
+                    <input id="stampShowGuideCheck" type="checkbox" checked>
+                    <span>Show 08:42 Safe-Zone Guide (preview only, never saved onto your PNG!)</span>
+                  </label>
+
+                  <div class="input-action-row">
+                    <label for="stampTitleInput" class="sr-only">New stamped thumbnail name</label>
+                    <input id="stampTitleInput" class="text-input" type="text" placeholder="Optional name (e.g. Warden Hook Cover)" maxlength="100">
+                    <button type="button" id="saveStampThumbBtn" class="btn btn-make btn-make-sm">Save Stamped Thumbnail</button>
+                  </div>
+                </div>
+
+                <div class="stamp-preview-col">
+                  <span class="field-label-sm">Live 1280x720 Preview</span>
+                  <canvas id="thumbStampCanvas" class="thumb-stamp-canvas" width="1280" height="720" aria-label="Thumbnail text stamp preview"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- YouTube Thumbnail Mobile-Feed A/B Preview (R8-D) -->
+            <section id="thumbAbCard" class="card thumb-ab-card yt-tool-panel hidden">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">Thumbnail Mobile-Feed A/B Preview</h3>
+                  <p class="muted-copy">Compare up to 2 thumbnails at real phone sizes with YouTube's bottom-right 08:42 timer badge!</p>
+                </div>
+                <span class="status-pill status-purple">Mobile + Suggested</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="abThumbASelect" class="field-label-sm">Thumbnail A</label>
+                  <select id="abThumbASelect" class="select-input">
+                    <option value="">Make a 16:9 thumbnail first...</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="abThumbBSelect" class="field-label-sm">Thumbnail B (optional)</label>
+                  <select id="abThumbBSelect" class="select-input">
+                    <option value="">Compare single thumbnail</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="abTitleInput" class="field-label-sm">Shared Video Title (tested on both A and B)</label>
+                <input id="abTitleInput" class="text-input" type="text" placeholder="I Survived 100 Seconds Against the Warden on Half a Heart!" maxlength="100">
+                <p id="abTruncNote" class="helper-note">Approximate truncation check: ~55 chars on Mobile Home, ~46 chars in Suggested.</p>
+              </div>
+
+              <div id="abMobileToggle" class="ab-mobile-toggle" role="tablist" aria-label="Switch A/B thumbnail on narrow screens">
+                <button type="button" class="style-pill is-selected" data-ab-slot="A" role="tab" aria-selected="true">Compare A</button>
+                <button type="button" class="style-pill" data-ab-slot="B" role="tab" aria-selected="false">Compare B</button>
+              </div>
+
+              <div id="abStage" class="ab-stage is-showing-a"></div>
+            </section>
+
+            <!-- Music Video (16:9) & Shorts (9:16) Visualizer Studio -->
+            <section id="visualizerCard" class="card viz-studio yt-tool-panel hidden">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">Music Video &amp; Shorts Maker</h3>
+                  <p class="muted-copy">Turn any song from your Vault into a glowing YouTube Music Video (16:9) or vertical Short (9:16)!</p>
+                </div>
+                <span class="status-pill status-purple">MP4 Video</span>
+              </div>
+
+              <div class="viz-layout">
+                <div class="viz-controls">
+                  <div class="field-group">
+                    <label for="vizSongSelect" class="field-label-sm">1. Pick a Song or Beat from Vault</label>
+                    <select id="vizSongSelect" class="select-input">
+                      <option value="">Make a song in Song Lab first...</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="vizCoverSelect" class="field-label-sm">2. Cover Art Background (optional)</label>
+                    <select id="vizCoverSelect" class="select-input">
+                      <option value="">Astra Purple Voxel Glow (Auto)</option>
+                    </select>
+                  </div>
+
+                  <div class="viz-toggle-grid">
+                    <div class="field-group">
+                      <span class="field-label-sm">3. Visualizer Style</span>
+                      <div id="vizModePills" class="pill-grid pill-grid-compact" role="radiogroup" aria-label="Visualizer style">
+                        <button type="button" class="style-pill is-selected" data-viz-mode="bars" role="radio" aria-checked="true">Bars</button>
+                        <button type="button" class="style-pill" data-viz-mode="wave" role="radio" aria-checked="false">Wave</button>
+                      </div>
+                    </div>
+
+                    <div class="field-group">
+                      <span class="field-label-sm">4. Preview Frame</span>
+                      <div id="vizPreviewAspectPills" class="pill-grid pill-grid-compact" role="radiogroup" aria-label="Preview aspect ratio">
+                        <button type="button" class="style-pill is-selected" data-viz-aspect="16:9" role="radio" aria-checked="true">16:9 Video</button>
+                        <button type="button" class="style-pill" data-viz-aspect="9:16" role="radio" aria-checked="false">9:16 Short</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="viz-action-row">
+                    <button type="button" id="makeViz16x9Btn" class="btn btn-make btn-make-sm">Make Music Video (16:9)</button>
+                    <button type="button" id="makeViz9x16Btn" class="btn btn-teal">Make Short (9:16)</button>
+                  </div>
+                </div>
+
+                <div class="viz-preview-col">
+                  <span class="field-label-sm">Crop &amp; Safe-Zone Preview</span>
+                  <div id="vizCropFrame" class="viz-crop-frame is-aspect-16x9 is-mode-bars" aria-label="Visualizer crop preview">
+                    <img id="vizCoverPreviewImg" class="viz-crop-img hidden" alt="Cover art preview">
+                    <div class="viz-crop-voxel-glow" aria-hidden="true"></div>
+                    <div class="viz-crop-badge" id="vizCropLabel">16:9 YouTube Widescreen</div>
+                    <div class="viz-crop-bars" aria-hidden="true">
+                      <span class="vbar vbar-1"></span>
+                      <span class="vbar vbar-2"></span>
+                      <span class="vbar vbar-3"></span>
+                      <span class="vbar vbar-4"></span>
+                      <span class="vbar vbar-5"></span>
+                      <span class="vbar vbar-6"></span>
+                      <span class="vbar vbar-7"></span>
+                      <span class="vbar vbar-8"></span>
+                    </div>
+                    <div class="viz-crop-wave" aria-hidden="true">
+                      <svg viewBox="0 0 240 48" preserveAspectRatio="none"><path d="M0 24 Q 20 6, 40 24 T 80 24 T 120 24 T 160 24 T 200 24 T 240 24"/></svg>
+                    </div>
+                    <div class="viz-safe-zone" aria-hidden="true">Shorts safe zone</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="vizJobStage" class="job-stage hidden" aria-live="polite"></div>
+              <div id="vizResultStage" class="viz-result hidden" aria-live="polite"></div>
+            </section>
+
+            <!-- Remembered From Past Episodes Continuity Strip (R3-A + R9-F) -->
+            <section id="ytContinuityCard" class="card continuity-card yt-tool-panel hidden">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">Remembered From Past Episodes</h3>
+                  <p class="muted-copy">Pin series ideas or lore so AUX remembers them in future video plans. Tap Include, Exclude, or Forget anytime!</p>
+                </div>
+                <div class="vault-badges">
+                  <span id="ytContinuityBadge" class="status-pill status-teal">0 active</span>
+                  <button type="button" id="refreshContinuityBtn" class="btn btn-ghost btn-sm">Refresh</button>
+                </div>
+              </div>
+
+              <form id="pinIdeaForm" class="pin-idea-form" novalidate>
+                <div class="pin-idea-row">
+                  <label for="pinIdeaInput" class="sr-only">Pin an episode idea or series fact</label>
+                  <input id="pinIdeaInput" class="text-input pin-idea-text" type="text" placeholder="Pin an episode idea or series lore (e.g. Ep 3: Find the Elytra!)" maxlength="280">
+                  <label for="pinEpisodeTagInput" class="sr-only">Optional episode tag</label>
+                  <input id="pinEpisodeTagInput" class="text-input pin-idea-tag" type="text" placeholder="Episode tag (optional)" maxlength="40">
+                  <button type="submit" id="pinIdeaBtn" class="btn btn-teal">Pin to Series Memory</button>
+                </div>
+              </form>
+
+              <div id="ytContinuityList" class="continuity-list"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Video Projects List (Videos-First Above the Fold!) -->
+        <div id="ytProjectsList" class="yt-projects-grid"></div>
+
+        <!-- R33: Calm Direct YouTube OAuth Footer Card BELOW Projects (pure DOM rendered) -->
+        <section id="ytOauthCard" class="card yt-oauth-card" aria-label="YouTube Account Connection"></section>
+      </section>
+
+      <!-- TAB 5: MYCRAFT & BRAIN (R15-B Calm Server Strip + 4-Button Switcher) -->
+      <section id="tab-world" class="tab-panel" data-panel="world" aria-label="MyCraft and Brain">
+        <div class="panel-header vault-panel-header">
+          <div>
+            <h2 class="section-title">MyCraft &amp; Brain</h2>
+            <p class="muted-copy">Find your base, style your gear, or teach AUX what to remember.</p>
+          </div>
+          <button type="button" id="refreshWorldBtn" class="btn btn-ghost btn-sm">Refresh</button>
+        </div>
+
+        <!-- Calm 1-Line Live Server Strip -->
+        <section id="mycraftServerCard" class="card server-card server-card-compact">
+          <div class="server-compact-row">
+            <div class="server-title-wrap">
+              <span id="serverDot" class="live-dot dot-muted" aria-hidden="true"></span>
+              <h3 id="serverName" class="server-compact-name">MyCraft</h3>
+              <span id="serverPlayersBadge" class="status-pill status-teal">0 / 0</span>
+            </div>
+            <div class="server-compact-actions">
+              <button type="button" id="copyServerBtn" class="btn btn-ghost btn-sm">Copy IP</button>
+              <button type="button" id="toggleServerDetailsBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="serverDetailsDrawer">Info</button>
+            </div>
+          </div>
+
+          <div id="serverDetailsDrawer" class="server-details-drawer hidden">
+            <p id="serverStatusText" class="helper-note">Checking server...</p>
+            <div class="server-addr-grid">
+              <div class="addr-box">
+                <span class="addr-label">Server Address</span>
+                <code id="serverHostCode" class="addr-value">play.example.test</code>
+              </div>
+              <div class="addr-box">
+                <span class="addr-label">Java &amp; Bedrock Ports</span>
+                <code id="serverPortsCode" class="addr-value">Java 25565 | Bedrock 19132</code>
+              </div>
+            </div>
+            <span id="studioHostNote" class="helper-note"></span>
+            <div id="onlinePlayersWrap" class="online-players"></div>
+          </div>
+        </section>
+
+        <!-- R15-B: Wrapped 4-Button World Switcher (Base location default open!) -->
+        <div id="worldSectionSwitcher" class="world-switcher-grid" role="tablist" aria-label="MyCraft sections">
+          <button type="button" class="studio-tool-btn world-sec-btn is-active" data-world-sec="coords" role="tab" aria-selected="true" aria-controls="worldPanelCoords">Base location</button>
+          <button type="button" class="studio-tool-btn world-sec-btn" data-world-sec="style" role="tab" aria-selected="false" aria-controls="worldPanelStyle">Armor &amp; Signs</button>
+          <button type="button" class="studio-tool-btn world-sec-btn" data-world-sec="friends" role="tab" aria-selected="false" aria-controls="worldPanelFriends">Friends &amp; Help</button>
+          <button type="button" class="studio-tool-btn world-sec-btn" data-world-sec="brain" role="tab" aria-selected="false" aria-controls="worldPanelBrain">My Brain</button>
+        </div>
+
+        <!-- Panel 1: Base location (Default Active Above the Fold!) -->
+        <div id="worldPanelCoords" class="world-section-panel" data-world-panel="coords">
+          <section id="worldJournalCard" class="card world-journal-card">
+            <div class="card-head-row world-journal-head-row">
+              <h3 class="card-title">Base Locations</h3>
+              <div class="world-journal-head-right">
+                <span id="worldCoordsCount" class="status-pill status-teal">0 spots</span>
+                <button type="button" id="exportCoordsTxtBtn" class="btn btn-ghost btn-sm world-export-txt-btn" disabled>Save Spots (.txt)</button>
+              </div>
+            </div>
+
+            <div class="coord-toolbar-row">
+              <button type="button" id="toggleCoordFormBtn" class="btn btn-teal btn-sm" aria-expanded="false" aria-controls="worldCoordFormWrap">+ Add Spot</button>
+              <button type="button" id="toggleCoordFiltersBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="coordFiltersDrawer">Search &amp; Filter</button>
+              <button type="button" id="toggleCoordDistBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="coordDistanceBox">Distance</button>
+            </div>
+
+            <div id="worldCoordFormWrap" class="coord-form-wrap hidden">
+              <div id="coordEditBanner" class="confirm-box hidden" role="status" aria-live="polite">
+                <p id="coordEditBannerText" class="muted-copy"></p>
+                <div class="form-actions-row">
+                  <button type="button" id="cancelCoordEditBtn" class="btn btn-ghost btn-sm">Cancel Move</button>
+                </div>
+              </div>
+
+              <div id="coordConflictBox" class="confirm-box hidden" role="alert" aria-live="assertive"></div>
+
+              <form id="worldCoordForm" class="inline-stack" novalidate>
+                <div class="field-group">
+                  <label for="coordLabelInput" class="field-label-sm">Spot Name</label>
+                  <input id="coordLabelInput" class="text-input" type="text" placeholder="e.g. Main Survival Base, Cherry Portal, Blaze Farm..." maxlength="80" autocomplete="off">
+                </div>
+
+                <div class="coord-meta-grid">
+                  <div class="field-group">
+                    <label for="coordDimSelect" class="field-label-sm">Dimension</label>
+                    <select id="coordDimSelect" class="select-input">
+                      <option value="overworld">Overworld</option>
+                      <option value="nether">Nether</option>
+                      <option value="end">The End</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="coordTagSelect" class="field-label-sm">Category Tag</label>
+                    <select id="coordTagSelect" class="select-input">
+                      <option value="base">Base</option>
+                      <option value="portal">Portal</option>
+                      <option value="biome">Biome</option>
+                      <option value="farm">Farm</option>
+                      <option value="cave">Cave</option>
+                      <option value="boss">Boss</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="coord-xyz-grid">
+                  <div class="field-group">
+                    <label for="coordXInput" class="field-label-sm">X</label>
+                    <input id="coordXInput" class="text-input" type="number" step="1" min="-30000000" max="30000000" placeholder="0" inputmode="numeric">
+                  </div>
+                  <div class="field-group">
+                    <label for="coordYInput" class="field-label-sm">Y (-64..320)</label>
+                    <input id="coordYInput" class="text-input" type="number" step="1" min="-64" max="320" placeholder="64" inputmode="numeric">
+                  </div>
+                  <div class="field-group">
+                    <label for="coordZInput" class="field-label-sm">Z</label>
+                    <input id="coordZInput" class="text-input" type="number" step="1" min="-30000000" max="30000000" placeholder="0" inputmode="numeric">
+                  </div>
+                </div>
+
+                <p id="coordPortalPreview" class="helper-note"></p>
+
+                <div class="field-group">
+                  <label for="coordNotesInput" class="field-label-sm">Notes (optional)</label>
+                  <input id="coordNotesInput" class="text-input" type="text" placeholder="e.g. Right beside the waterfall and iron farm" maxlength="240" autocomplete="off">
+                </div>
+
+                <div class="form-actions-row">
+                  <button type="submit" id="saveCoordBtn" class="btn btn-teal">Save Spot!</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- R12-C: Coords Distance Calculator (collapsed until tapped) -->
+            <div id="coordDistanceBox" class="coord-distance-box hidden">
+              <span class="plan-label">Distance &amp; Nether Shortcut Calculator</span>
+              <div class="coord-meta-grid">
+                <div class="field-group">
+                  <label for="coordDistFromSelect" class="field-label-sm">From Spot</label>
+                  <select id="coordDistFromSelect" class="select-input">
+                    <option value="">Save 2 spots to compare...</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="coordDistToSelect" class="field-label-sm">To Spot</label>
+                  <select id="coordDistToSelect" class="select-input">
+                    <option value="">Save 2 spots to compare...</option>
+                  </select>
+                </div>
+              </div>
+              <div id="coordDistResult" class="coord-dist-result" aria-live="polite"></div>
+            </div>
+
+            <!-- Collapsible Search, Filters & Move History Drawer -->
+            <div id="coordFiltersDrawer" class="coord-form-wrap hidden">
+              <div class="coord-filter-row">
+                <label for="coordSearchInput" class="sr-only">Search saved MyCraft spots</label>
+                <input id="coordSearchInput" class="text-input vault-search-input" type="search" placeholder="Search spots..." maxlength="80" autocomplete="off">
+                <label for="coordTagFilter" class="sr-only">Filter spots by category tag</label>
+                <select id="coordTagFilter" class="select-input coord-tag-filter">
+                  <option value="all">All Tags</option>
+                  <option value="base">Base</option>
+                  <option value="portal">Portal</option>
+                  <option value="biome">Biome</option>
+                  <option value="farm">Farm</option>
+                  <option value="cave">Cave</option>
+                  <option value="boss">Boss</option>
+                  <option value="other">Other</option>
+                </select>
+                <button type="button" id="toggleCoordHistoryBtn" class="btn btn-ghost btn-sm" aria-pressed="false">Show Move History</button>
+              </div>
+
+              <div id="coordDimFilters" class="pill-grid pill-grid-compact" role="group" aria-label="Filter spots by dimension">
+                <button type="button" class="filter-chip is-selected" data-coord-dim="all" aria-pressed="true">All (0)</button>
+                <button type="button" class="filter-chip" data-coord-dim="overworld" aria-pressed="false">Overworld (0)</button>
+                <button type="button" class="filter-chip" data-coord-dim="nether" aria-pressed="false">Nether (0)</button>
+                <button type="button" class="filter-chip" data-coord-dim="end" aria-pressed="false">The End (0)</button>
+              </div>
+            </div>
+
+            <!-- R23-D: Calm "Remember for next time" Single Sticky Return Note -->
+            <form id="worldNextNoteForm" class="world-next-note-box" novalidate>
+              <div class="world-next-note-head">
+                <label for="worldNextNoteInput" class="plan-label">Remember for next time</label>
+                <span id="worldNextNoteCount" class="helper-note">0 / 200</span>
+              </div>
+              <div class="world-next-note-row">
+                <input id="worldNextNoteInput" class="text-input world-next-note-input" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Finish nether hub or bring extra torches...">
+                <button type="submit" id="worldNextNoteSaveBtn" class="btn btn-teal btn-sm">Save</button>
+                <button type="button" id="worldNextNoteClearBtn" class="btn btn-ghost btn-sm hidden">Clear</button>
+              </div>
+              <p id="worldNextNoteStatus" class="helper-note hidden" role="status" aria-live="polite"></p>
+            </form>
+
+            <div id="worldCoordsList" class="coords-list" aria-live="polite"></div>
+
+            <!-- R16-B: Calm Collapsed Archived Spots Drawer -->
+            <div id="archivedCoordsWrap" class="archived-coords-wrap hidden">
+              <button type="button" id="toggleArchivedCoordsBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="archivedCoordsList">Archived spots (0)</button>
+              <div id="archivedCoordsList" class="archived-coords-list hidden" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <!-- R24-D: 100% Local Zero-Upload Minecraft Pack (.mcpack / .zip) Pre-Flight Inspector -->
+          <section id="packPreflightCard" class="card pack-preflight-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">Check Minecraft Pack (.mcpack / .zip)</h3>
+                <p class="helper-note">Check any Java (.zip) or Bedrock (.mcpack) music or resource pack right on your device before importing it to Minecraft! Nothing is uploaded.</p>
+              </div>
+              <span class="status-pill status-teal">Local Only</span>
+            </div>
+            <div class="takeout-actions-row">
+              <button type="button" id="verifyPackBtn" class="btn btn-teal">Check Minecraft Pack (.mcpack / .zip)</button>
+              <input id="verifyPackInput" type="file" accept=".mcpack,.zip,application/zip" class="hidden" aria-label="Choose a Minecraft .mcpack or .zip pack to check">
+            </div>
+            <div id="packPreflightReport" class="backup-verify-report hidden" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <!-- Panel 2: Armor & Signs (Style Helper) -->
+        <div id="worldPanelStyle" class="world-section-panel hidden" data-world-panel="style">
+          <section id="styleHelperCard" class="card style-helper-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">MyCraft Style Helper</h3>
+                <p class="muted-copy">Copy-only Armor Trims, Banners, and Sign Colors for Java 1.21.5+ and Bedrock!</p>
+              </div>
+              <span class="status-pill status-teal">Copy Only</span>
+            </div>
+
+            <div id="styleHelperTabs" class="pill-grid pill-grid-compact" role="tablist" aria-label="Style helper tools">
+              <button type="button" class="style-pill is-selected" data-style-tab="trim" role="tab" aria-selected="true">Armor Trim</button>
+              <button type="button" class="style-pill" data-style-tab="banner" role="tab" aria-selected="false">Banner Builder</button>
+              <button type="button" class="style-pill" data-style-tab="signs" role="tab" aria-selected="false">Sign Colors</button>
+            </div>
+
+            <div id="styleHelperBody" class="style-helper-body"></div>
+          </section>
+        </div>
+
+        <!-- Panel 3: Friends & Help (Whitelist, Rescue, Quest Ideas, Ask Admin) -->
+        <div id="worldPanelFriends" class="world-section-panel hidden" data-world-panel="friends">
+          <div class="world-col">
+            <!-- Friends Whitelist Helper -->
+            <section class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">Friends List</h3>
+                  <p class="muted-copy">Add a friend so they can join MyCraft.</p>
+                </div>
+                <span id="friendsCountBadge" class="status-pill status-purple">0 friends</span>
+              </div>
+
+              <form id="friendForm" class="inline-stack" novalidate>
+                <div class="edition-toggle" role="radiogroup" aria-label="Minecraft edition">
+                  <button type="button" class="edition-pill is-selected" data-edition="bedrock" role="radio" aria-checked="true">Bedrock</button>
+                  <button type="button" class="edition-pill" data-edition="java" role="radio" aria-checked="false">Java</button>
+                </div>
+                <div class="input-action-row">
+                  <label for="friendNameInput" class="sr-only">Friend username</label>
+                  <input id="friendNameInput" class="text-input" type="text" placeholder="Friend's Minecraft name..." maxlength="32" autocomplete="off">
+                  <button type="submit" id="addFriendBtn" class="btn btn-primary">Add Friend</button>
+                </div>
+              </form>
+
+              <div id="friendConfirmBox" class="confirm-box hidden" role="region" aria-live="polite"></div>
+              <div id="friendsList" class="friends-list"></div>
+            </section>
+
+            <!-- Stuck-Player Rescue -->
+            <section class="card">
+              <h3 class="card-title">Stuck-Player Rescue</h3>
+              <p class="muted-copy">Stuck in a cave or trap? Send a player safely back to Spawn!</p>
+              <div id="rescueQuickChips" class="chip-row"></div>
+              <form id="rescueForm" class="input-action-row" novalidate>
+                <label for="rescueNameInput" class="sr-only">Player name to rescue</label>
+                <input id="rescueNameInput" class="text-input" type="text" placeholder="Player name to rescue..." maxlength="32" autocomplete="off">
+                <button type="submit" id="rescueBtn" class="btn btn-teal">Send to Spawn</button>
+              </form>
+              <div id="rescueConfirmBox" class="confirm-box hidden" role="region" aria-live="polite"></div>
+            </section>
+
+            <!-- Build & Quest Idea Generator -->
+            <section class="card">
+              <h3 class="card-title">Build &amp; Quest Idea Generator</h3>
+              <p class="muted-copy">Need something fun to build or film on MyCraft?</p>
+              <form id="questForm" class="inline-stack" novalidate>
+                <div id="questModePills" class="pill-grid pill-grid-compact" role="radiogroup" aria-label="Idea type">
+                  <button type="button" class="quest-pill is-selected" data-qmode="build" role="radio" aria-checked="true">Build Idea</button>
+                  <button type="button" class="quest-pill" data-qmode="quest" role="radio" aria-checked="false">Quest</button>
+                  <button type="button" class="quest-pill" data-qmode="challenge" role="radio" aria-checked="false">Challenge</button>
+                </div>
+                <div class="input-action-row">
+                  <label for="questThemeInput" class="sr-only">Theme</label>
+                  <input id="questThemeInput" class="text-input" type="text" placeholder="Optional theme (e.g. underwater, castle, redstone)..." maxlength="120">
+                  <button type="submit" id="rollQuestBtn" class="btn btn-primary">Roll Idea!</button>
+                </div>
+              </form>
+              <div id="questResultCard" class="quest-result hidden" aria-live="polite"></div>
+            </section>
+
+            <!-- Ask Admin Request Drawer -->
+            <section class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3 class="card-title">Ask Admin</h3>
+                  <p class="muted-copy">Need a new plugin, modpack check, or help with the server?</p>
+                </div>
+                <button type="button" id="toggleAdminDrawerBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="adminDrawerBody">Open Drawer</button>
+              </div>
+              <div id="adminDrawerBody" class="parent / admin-drawer hidden">
+                <form id="ticketForm" class="inline-stack" novalidate>
+                  <div class="field-group">
+                    <label for="ticketTitleInput" class="field-label-sm">Short Title</label>
+                    <input id="ticketTitleInput" class="text-input" type="text" placeholder="Can we add a cool parkour map?" maxlength="100">
+                  </div>
+                  <div class="field-group">
+                    <label for="ticketDescInput" class="field-label-sm">Tell Parent / Admin the details</label>
+                    <textarea id="ticketDescInput" class="text-area" rows="2" placeholder="Write what you would like help with..." maxlength="400"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-amber">Send Request to Parent / Admin</button>
+                </form>
+                <div id="ticketConfirmBox" class="confirm-box hidden" role="region" aria-live="polite"></div>
+                <div id="ticketsList" class="tickets-list"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Panel 4: My Brain (AUX 5-Layer Memory Brain) -->
+        <div id="worldPanelBrain" class="world-section-panel hidden" data-world-panel="brain">
+          <section class="card brain-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">AUX's Memory Brain</h3>
+                <p class="muted-copy">Everything AUX remembers about you, organized into 5 colorful layers.</p>
+              </div>
+              <span id="brainStatusPill" class="status-pill status-teal">5 Layers</span>
+            </div>
+
+            <div id="brainLayerPills" class="layer-pills" role="tablist" aria-label="Memory layers"></div>
+
+            <form id="memoryForm" class="memory-composer" novalidate>
+              <label for="memoryStatementInput" class="field-label-sm">Teach AUX something to remember</label>
+              <div class="memory-form-row">
+                <select id="memoryLayerSelect" class="select-input memory-layer-select" aria-label="Memory layer">
+                  <option value="creator_profile">About Me</option>
+                  <option value="music_taste">Music Vibe</option>
+                  <option value="youtube_channel">YouTube</option>
+                  <option value="mycraft_world">MyCraft World</option>
+                  <option value="ideas_and_goals">Ideas &amp; Goals</option>
+                </select>
+                <input id="memoryStatementInput" class="text-input" type="text" placeholder="Example: My secret base is at X: 140, Z: -320" maxlength="300">
+              </div>
+              <button type="submit" id="saveMemoryBtn" class="btn btn-primary">Save to Brain</button>
+            </form>
+
+            <div id="memoryList" class="memory-list"></div>
+
+            <!-- R19-C + R21-B: One-Tap Kid-Safe Backup Export & Local ZIP Verifier -->
+            <div class="takeout-box">
+              <div>
+                <h4 class="card-title">Backup All My Stuff</h4>
+                <p class="helper-note">Download one ZIP with your active Vault songs and covers, YouTube plans, base coords, and Creator Badges, or check a saved backup right on your device!</p>
+              </div>
+              <div class="takeout-actions-row">
+                <button type="button" id="takeoutBrainBtn" class="btn btn-teal" data-aux-takeout="1">Download All My Stuff (.zip)</button>
+                <button type="button" id="verifyBackupBtn" class="btn btn-ghost">Check My Backup (.zip)</button>
+                <input id="verifyBackupInput" type="file" accept=".zip,application/zip" class="hidden" aria-label="Choose a backup ZIP file to check">
+              </div>
+              <div id="backupVerifyReport" class="backup-verify-report hidden" aria-live="polite"></div>
+            </div>
+
+            <p id="brainEngineInfo" class="helper-note brain-engine-footer hidden"></p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom 6-Tab Bar -->
+    <nav class="mobile-nav" aria-label="Mobile Studio Tabs">
+      <button type="button" class="mnav-btn is-active" data-tab="ask">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5z"/></svg>
+        <span>Ask</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="studio">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+        <span>Songs</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="clips">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9.5h18M8 5l2 4.5M14 5l2 4.5M10.5 12.2l4 2.2-4 2.2v-4.4z"/></svg>
+        <span>Videos</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="vault">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 15h6"/></svg>
+        <span>Vault</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="youtube">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2l5.5 2.8-5.5 2.8V9.2z"/></svg>
+        <span>YouTube</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="world">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+        <span>World</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 3-Step Studio Onboarding Wizard (first-run or reopen via Setup button) -->
+  <div id="onboardingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="modal-card card ob-wizard-card">
+      <div class="modal-brand">
+        <img src="./looplet.svg" alt="AUX" width="32" height="36">
+        <div>
+          <h2 id="onboardingTitle" class="section-title">Welcome to AUX Studio!</h2>
+          <p class="helper-note">Set up your creator profile and Minecraft server in 3 quick steps.</p>
+        </div>
+      </div>
+
+      <div class="ob-stepper" role="tablist" aria-label="Onboarding steps">
+        <button type="button" class="ob-step-pill is-active" data-ob-step-btn="1" role="tab" aria-selected="true">1. Creator</button>
+        <button type="button" class="ob-step-pill" data-ob-step-btn="2" role="tab" aria-selected="false">2. Minecraft</button>
+        <button type="button" class="ob-step-pill" data-ob-step-btn="3" role="tab" aria-selected="false">3. Ready</button>
+      </div>
+
+      <form id="onboardingForm" class="ob-form" novalidate>
+        <div class="ob-step-panel" data-ob-step="1">
+          <div class="field-group">
+            <label for="obCreatorName" class="field-label-sm">Creator Name</label>
+            <input id="obCreatorName" class="text-input ob-input" type="text" maxlength="40" placeholder="Creator" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label for="obChannelName" class="field-label-sm">YouTube Channel Name</label>
+            <input id="obChannelName" class="text-input ob-input" type="text" maxlength="60" placeholder="Creator Studio" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label for="obGuardianLabel" class="field-label-sm">Parent / Admin Label</label>
+            <input id="obGuardianLabel" class="text-input ob-input" type="text" maxlength="40" placeholder="Parent / Admin" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="ob-step-panel hidden" data-ob-step="2">
+          <div class="field-group">
+            <label for="obWorldName" class="field-label-sm">World / Server Name</label>
+            <input id="obWorldName" class="text-input ob-input" type="text" maxlength="48" placeholder="MyCraft World" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label for="obMcHost" class="field-label-sm">Server Address (Host)</label>
+            <input id="obMcHost" class="text-input ob-input" type="text" maxlength="120" placeholder="play.example.test" autocomplete="off">
+          </div>
+          <div class="ob-ports-row">
+            <div class="field-group">
+              <label for="obJavaPort" class="field-label-sm">Java Port</label>
+              <input id="obJavaPort" class="text-input ob-input" type="number" min="1" max="65535" value="25565">
+            </div>
+            <div class="field-group">
+              <label for="obBedrockPort" class="field-label-sm">Bedrock Port</label>
+              <input id="obBedrockPort" class="text-input ob-input" type="number" min="1" max="65535" value="19132">
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="obSpawnCoords" class="field-label-sm">Spawn Coordinates</label>
+            <input id="obSpawnCoords" class="text-input ob-input" type="text" maxlength="48" placeholder="0 64 0" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="ob-step-panel hidden" data-ob-step="3">
+          <div class="field-group">
+            <label for="obRetentionDays" class="field-label-sm">Vault Auto-Clean Window (days)</label>
+            <input id="obRetentionDays" class="text-input ob-input" type="number" min="1" max="90" value="10">
+            <p class="helper-note">Unpinned drafts and songs clean up automatically after this window to save disk space.</p>
+          </div>
+          <div class="field-group">
+            <span class="field-label-sm">Studio Engine Check</span>
+            <div id="obEnginePills" class="ob-engine-pills"></div>
+          </div>
+          <p class="helper-note">YouTube Public uploads stay locked until enabled explicitly in server youtube_oauth.json.</p>
+        </div>
+
+        <div class="ob-nav-row">
+          <button type="button" id="obBackBtn" class="btn btn-ghost btn-sm hidden">Back</button>
+          <button type="button" id="onboardingAckBtn" class="btn btn-ghost btn-sm">Skip for Now</button>
+          <button type="button" id="obNextBtn" class="btn btn-teal btn-sm">Next Step</button>
+          <button type="submit" id="obSaveBtn" class="btn btn-make hidden">Save &amp; Launch Studio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for 16:9 Thumbnail Preview -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Thumbnail preview">
+    <div class="modal-card card lightbox-card">
+      <div class="card-head-row">
+        <h3 id="lightboxTitle" class="card-title">Thumbnail</h3>
+        <button type="button" id="lightboxCloseBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" alt="Thumbnail preview">
+    </div>
+  </div>
+
+  <!-- Sample-Continuous Loop Workbench Modal (R2-A) -->
+  <div id="loopModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loopModalTitle">
+    <div class="modal-card card loop-modal-card">
+      <div class="card-head-row">
+        <div>
+          <h3 id="loopModalTitle" class="card-title">Loop Workbench</h3>
+          <p id="loopSourceMeta" class="muted-copy">Drag the glowing handles or nudge by 0.1s to build a click-free seamless loop!</p>
+        </div>
+        <button type="button" id="loopCloseBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div id="loopWaveStage" class="loop-wave-stage">
+        <canvas id="loopWaveCanvas" class="loop-wave-canvas" aria-label="Loop waveform preview"></canvas>
+        <button type="button" id="loopStartHandle" class="loop-handle loop-handle-start" aria-label="Drag loop start handle">S</button>
+        <button type="button" id="loopEndHandle" class="loop-handle loop-handle-end" aria-label="Drag loop end handle">E</button>
+      </div>
+
+      <p id="loopSummaryLine" class="status-pill status-teal">Seamless loop ready</p>
+
+      <div class="loop-controls-grid">
+        <div class="loop-control-box">
+          <label for="loopStartInput" class="field-label-sm">Loop Start (s)</label>
+          <div class="nudge-row">
+            <button type="button" class="btn btn-ghost btn-sm" data-loop-nudge="start" data-delta="-0.1">-0.1s</button>
+            <input id="loopStartInput" class="text-input loop-num-input" type="number" step="0.1" min="0" value="0.0">
+            <button type="button" class="btn btn-ghost btn-sm" data-loop-nudge="start" data-delta="0.1">+0.1s</button>
+          </div>
+        </div>
+
+        <div class="loop-control-box">
+          <label for="loopEndInput" class="field-label-sm">Loop End (s)</label>
+          <div class="nudge-row">
+            <button type="button" class="btn btn-ghost btn-sm" data-loop-nudge="end" data-delta="-0.1">-0.1s</button>
+            <input id="loopEndInput" class="text-input loop-num-input" type="number" step="0.1" min="1" value="10.0">
+            <button type="button" class="btn btn-ghost btn-sm" data-loop-nudge="end" data-delta="0.1">+0.1s</button>
+          </div>
+        </div>
+
+        <div class="loop-control-box">
+          <label for="loopFadeInput" class="field-label-sm">Crossfade Blend (s)</label>
+          <div class="nudge-row">
+            <button type="button" class="btn btn-ghost btn-sm" data-loop-nudge="crossfade" data-delta="-0.1">-0.1s</button>
+            <input id="loopFadeInput" class="text-input loop-num-input" type="number" step="0.05" min="0.05" max="2.5" value="0.6">
+            <button type="button" class="btn btn-ghost btn-sm" data-loop-nudge="crossfade" data-delta="0.1">+0.1s</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="loopTitleInput" class="field-label-sm">New Seamless Loop Name (saves a copy, keeps your original!)</label>
+        <input id="loopTitleInput" class="text-input" type="text" placeholder="My Seamless Loop" maxlength="100">
+      </div>
+
+      <div class="vault-actions-row">
+        <button type="button" id="loopHearJoinBtn" class="btn btn-teal">Hear the Join</button>
+        <button type="button" id="loopStopBtn" class="btn btn-ghost hidden">Stop Preview</button>
+        <button type="button" id="loopSaveBtn" class="btn btn-make btn-make-sm">Save Seamless Loop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+</body>
+</html>

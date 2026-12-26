@@ -1,0 +1,8 @@
+Outfit and Space Grotesk
+SIL Open Font License 1.1
+Google Fonts / fontsource latin WOFF2, self-hosted.
+No remote font request.
+
+Outfit (c) Owen Earl / Indian Type Foundry
+Space Grotesk (c) Florian Karsten
+https://scripts.sil.org/OFL
