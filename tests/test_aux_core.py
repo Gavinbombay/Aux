@@ -448,8 +448,8 @@ class AuxBackendTestCase(unittest.TestCase):
         def fake_http_json(url, method="GET", payload=None, headers=None, timeout=15.0):
             if "/v1/fleet/workers" in url:
                 if not wake_calls:
-                    return 200, {"workers": [{"worker_id": "echo-rtx3060-01", "status": "offline", "capabilities": []}]}
-                return 200, {"workers": [{"worker_id": "echo-rtx3060-01", "status": "active", "accepting": True, "capabilities": [{"capability": "voice.music.hq/v1"}]}]}
+                    return 200, {"workers": [{"worker_id": "gpu-worker-01", "status": "offline", "capabilities": []}]}
+                return 200, {"workers": [{"worker_id": "gpu-worker-01", "status": "active", "accepting": True, "capabilities": [{"capability": "voice.music.hq/v1"}]}]}
             if "/v1/power/wake-for-job" in url:
                 wake_calls.append(payload)
                 return 200, {"woke": True, "node": "echo"}
@@ -493,7 +493,7 @@ class AuxBackendTestCase(unittest.TestCase):
 
         def fake_http_json(url, method="GET", payload=None, headers=None, timeout=15.0):
             if "/v1/fleet/workers" in url:
-                return 200, {"workers": [{"worker_id": "warp-rtx2070-01", "status": "active", "accepting": True, "capabilities": [{"capability": "voice.sfx.local/v1"}]}]}
+                return 200, {"workers": [{"worker_id": "gpu-worker-02", "status": "active", "accepting": True, "capabilities": [{"capability": "voice.sfx.local/v1"}]}]}
             if "/v1/power/wake-for-job" in url:
                 wake_calls.append(payload)
                 return 200, {"woke": True}
@@ -516,7 +516,7 @@ class AuxBackendTestCase(unittest.TestCase):
     def test_28_studio_thumbnail_saves_16x9_png_to_vault(self) -> None:
         def fake_http_json(url, method="GET", payload=None, headers=None, timeout=15.0):
             if "/v1/fleet/workers" in url:
-                return 200, {"workers": [{"worker_id": "warp-rtx2070-01", "status": "active", "accepting": True, "capabilities": [{"capability": "gen.image.hq/v1"}]}]}
+                return 200, {"workers": [{"worker_id": "gpu-worker-02", "status": "active", "accepting": True, "capabilities": [{"capability": "gen.image.hq/v1"}]}]}
             if "/v1/fleet/jobs" in url:
                 self.assertEqual(payload["input"]["width"], 1024)
                 self.assertEqual(payload["input"]["height"], 576)
@@ -785,8 +785,8 @@ class AuxBackendTestCase(unittest.TestCase):
         data = json.loads(raw)
         self.assertTrue(data["server"]["online"])
         self.assertEqual(data["server"]["players"], ["Creator", "Alex"])
-        self.assertNotIn("aa:bb:cc", scrub_network_text("MAC aa:bb:cc:dd:ee:ff IP 10.99.99.250"))
-        self.assertNotIn("10.99.99.250", scrub_network_text("MAC aa:bb:cc:dd:ee:ff IP 10.99.99.250"))
+        self.assertNotIn("aa:bb:cc", scrub_network_text("MAC aa:bb:cc:dd:ee:ff IP 10.255.0.250"))
+        self.assertNotIn("10.255.0.250", scrub_network_text("MAC aa:bb:cc:dd:ee:ff IP 10.255.0.250"))
 
     def test_41_mycraft_quest_idea(self) -> None:
         sid, _, _ = self._unlock()
@@ -825,7 +825,7 @@ class AuxBackendTestCase(unittest.TestCase):
         self.assertTrue(data["saved_memory"])
 
     def test_43_all_subprocesses_use_shell_false_and_zero_dashes(self) -> None:
-        app_dir = Path("/srv/aux-studio/aux_app")
+        app_dir = Path("/opt/app/aux-studio/aux_app")
         for py_file in sorted(app_dir.glob("*.py")):
             src = py_file.read_text(encoding="utf-8")
             self.assertNotIn("\u2014", src, f"Em dash found in {py_file.name}")
@@ -951,7 +951,7 @@ class AuxBackendTestCase(unittest.TestCase):
                 return 200, {
                     "workers": [
                         {
-                            "worker_id": "echo-rtx3060-01",
+                            "worker_id": "gpu-worker-01",
                             "status": "active",
                             "accepting": True,
                             "capabilities": [{"capability": "gen.image.sdxl/v1"}],
@@ -961,9 +961,9 @@ class AuxBackendTestCase(unittest.TestCase):
             if "/v1/fleet/jobs" in url:
                 seen_headers.append(dict(headers or {}))
                 return 200, {
-                    "worker_id": "echo-rtx3060-01",
+                    "worker_id": "gpu-worker-01",
                     "output": {
-                        "output_path": "/home/operator/diffuser-cuda/prod-test-artifacts/fjob_abc/image.png"
+                        "output_path": "/home/worker/diffuser-cuda/prod-test-artifacts/fjob_abc/image.png"
                     },
                 }
             return 404, {}
@@ -996,7 +996,7 @@ class AuxBackendTestCase(unittest.TestCase):
         )
         self.assertEqual(
             scp_calls[0][6],
-            "echo:/home/operator/diffuser-cuda/prod-test-artifacts/fjob_abc/image.png",
+            "gpu-worker-01:/home/worker/diffuser-cuda/prod-test-artifacts/fjob_abc/image.png",
         )
         # Verify final saved PNG is exact 1280x720 16:9 PNG (IHDR width/height at bytes 16..24)
         item_id = job["vault_item"]["id"]
@@ -1006,23 +1006,23 @@ class AuxBackendTestCase(unittest.TestCase):
         self.assertEqual((w, h), (1280, 720))
 
     def test_48_remote_artifact_validation_rejects_traversal_bad_host_and_bad_ext(self) -> None:
-        self.assertEqual(resolve_allowed_ssh_host("echo-rtx3060-01"), "echo")
-        self.assertEqual(resolve_allowed_ssh_host("warp-rtx2070-01"), "warp")
+        self.assertEqual(resolve_allowed_ssh_host("gpu-worker-01"), "gpu-worker-01")
+        self.assertEqual(resolve_allowed_ssh_host("gpu-worker-02"), "gpu-worker-02")
         self.assertIsNone(resolve_allowed_ssh_host("evil.example.com"))
         self.assertIsNone(resolve_allowed_ssh_host("-oProxyCommand=id"))
         self.assertIsNone(resolve_allowed_ssh_host("vps"))
 
         self.assertIsNotNone(
-            validate_remote_image_path("/home/operator/diffuser-cuda/prod-test-artifacts/fjob_1/image.png")
+            validate_remote_image_path("/home/worker/diffuser-cuda/prod-test-artifacts/fjob_1/image.png")
         )
         for bad in (
-            "/home/operator/../etc/passwd.png",
+            "/opt/example/../etc/passwd.png",
             "/etc/aux-studio/pin.json",
-            "/home/operator/file.txt",
-            "-oProxyCommand=/home/operator/a.png",
-            "/home/operator/bad path/a.png",
-            "/home/operator/bad;id/a.png",
-            "/home/operator/a.png\n/etc/shadow",
+            "/opt/example/file.txt",
+            "-oProxyCommand=/opt/example/a.png",
+            "/opt/example/bad path/a.png",
+            "/opt/example/bad;id/a.png",
+            "/opt/example/a.png\n/etc/shadow",
         ):
             self.assertIsNone(validate_remote_image_path(bad), f"Should reject {bad}")
 
@@ -1034,7 +1034,7 @@ class AuxBackendTestCase(unittest.TestCase):
                 return 200, {
                     "workers": [
                         {
-                            "worker_id": "echo-rtx3060-01",
+                            "worker_id": "gpu-worker-01",
                             "status": "active",
                             "accepting": True,
                             "capabilities": [{"capability": "gen.image.sdxl/v1"}],
@@ -1088,7 +1088,7 @@ class AuxBackendTestCase(unittest.TestCase):
                 return 200, {
                     "workers": [
                         {
-                            "worker_id": "echo-rtx3060-01",
+                            "worker_id": "gpu-worker-01",
                             "status": "active",
                             "accepting": True,
                             "capabilities": [

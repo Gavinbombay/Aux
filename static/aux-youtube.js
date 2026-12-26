@@ -2077,7 +2077,7 @@
         list.className = "yt-oauth-checklist";
         const steps = [
           "Enable YouTube Data API v3 in Google Cloud Console and create an OAuth 2.0 Web Client with redirect URI https://aux.example.test/api/aux/youtube/oauth/callback.",
-          "Save client_id and client_secret in /etc/aux-studio/youtube_oauth.json (mode 0600) on NUC, keeping allow_public set to false for Private/Unlisted uploads.",
+          "Save client_id and client_secret in /etc/aux-studio/youtube_oauth.json (mode 0600) on the server, keeping allow_public set to false for Private/Unlisted uploads.",
           "Reload AUX and tap Connect YouTube Account to sign in with Creator's channel.",
         ];
         steps.forEach((txt) => {

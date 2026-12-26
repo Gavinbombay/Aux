@@ -175,11 +175,11 @@ class Round23NextNoteTestCase(unittest.TestCase):
         self.assertEqual(json.loads(r201)["error"], "note_too_long")
 
         # Dash, control char, LAN IP, MAC, and filesystem path scrubbing
-        dirty = "Finish\r\nbridge\u2014near\u2013portal 10.99.99.250 aa:bb:cc:dd:ee:ff /var/lib/aux-studio/secret ok!"
+        dirty = "Finish\r\nbridge\u2014near\u2013portal 10.255.0.250 aa:bb:cc:dd:ee:ff /var/lib/aux-studio/secret ok!"
         c_sc, _, r_sc = self._req("PUT", "/api/aux/world/next-note", {"note": dirty}, headers=hdrs)
         self.assertEqual(c_sc, 200)
         saved = json.loads(r_sc)["note"]
-        for bad_tok in ("\r", "\n", "\u2014", "\u2013", "10.99.99.250", "aa:bb:cc:dd:ee:ff", "/var/lib/"):
+        for bad_tok in ("\r", "\n", "\u2014", "\u2013", "10.255.0.250", "aa:bb:cc:dd:ee:ff", "/var/lib/"):
             self.assertNotIn(bad_tok, saved)
         self.assertIn("Finish bridge-near-portal", saved)
 

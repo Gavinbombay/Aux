@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Python, JS & Offline Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install ffmpeg for clip and audio unit tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Compile all Python files
+        run: python3 -m py_compile $(git ls-files '*.py')
+      - name: Verify JS syntax
+        run: for f in $(git ls-files 'static/*.js'); do node --check "$f"; done
+      - name: Run offline unit tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+  hygiene:
+    name: Style & Privacy Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify zero em/en dashes and zero private markers
+        run: |
+          python3 -c 'import re, subprocess, sys
+          exts = (".py", ".js", ".css", ".html", ".md", ".yml", ".yaml", ".svg", ".txt", ".example")
+          pat = re.compile(r"10\.0\.0\.|BEGIN [A-Z ]*PRIVATE KEY", re.I)
+          bad = []
+          for p in subprocess.check_output(["git", "ls-files"], text=True).splitlines():
+              if not p.endswith(exts):
+                  continue
+              t = open(p, encoding="utf-8", errors="replace").read()
+              if "\u2014" in t or "\u2013" in t:
+                  bad.append(f"{p}: forbidden unicode dash")
+              m = pat.findall(t)
+              if m:
+                  bad.append(f"{p}: forbidden marker {m[:3]}")
+          if bad:
+              sys.stderr.write("\n".join(bad) + "\n")
+              sys.exit(1)
+          print("OK: zero dashes and zero private markers.")'

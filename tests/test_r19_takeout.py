@@ -281,7 +281,7 @@ class Round19TakeoutTestCase(unittest.TestCase):
             self.assertNotIn("\u2014", manifest)
             self.assertNotIn("\u2013", manifest)
             self.assertNotIn("/var/lib/", manifest)
-            self.assertNotIn("/srv/", manifest)
+            self.assertNotIn("/opt/app/", manifest)
             self.assertNotIn(str(self.root), manifest)
             for coord_tok in ("123456", "-654321", "44444", "-55555"):
                 self.assertNotIn(coord_tok, manifest)

@@ -634,7 +634,7 @@ def make_handler(app: AuxApp):
                 self._dispatch_private_api(method, path, query, sess)
                 return
 
-            # Static files from /srv/aux-studio/static/
+            # Static files from configured static_dir
             if method not in ("GET", "HEAD"):
                 self._send_json(405, {"ok": False, "error": "method_not_allowed"})
                 return
@@ -1141,7 +1141,7 @@ def make_handler(app: AuxApp):
                     return
 
             # YouTube Projects, Series Continuity & Planner
-            # R30 Kid-Simple Clip Studio Core (Resumable 4 MiB Upload + Non-AI ffmpeg Render + Idle A15 Capabilities)
+            # R30 Kid-Simple Clip Studio Core (Resumable 4 MiB Upload + Non-AI ffmpeg Render + Idle GPU Worker Capabilities)
             if path == "/api/aux/clips/capabilities" and method in ("GET", "HEAD"):
                 self._send_json(200, app.clips.get_capabilities())
                 return

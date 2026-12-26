@@ -203,7 +203,7 @@ class Round11FeaturesTestCase(unittest.TestCase):
                 "y": 82,
                 "z": -9,
                 "tag": "base",
-                "notes": "Main\r\nstorage\u2014safe 10.99.99.250 /srv/secret",
+                "notes": "Main\r\nstorage\u2014safe 10.255.0.250 /opt/app/secret",
             },
             headers=hdrs,
         )
@@ -212,8 +212,8 @@ class Round11FeaturesTestCase(unittest.TestCase):
         gid = e1["entry_group_id"]
         self.assertEqual(e1["revision"], 1)
         self.assertEqual(e1["portal_twin"], {"dimension": "nether", "x": 20, "z": -2})
-        self.assertNotIn("10.99.99.250", e1["notes"])
-        self.assertNotIn("/srv/", e1["notes"])
+        self.assertNotIn("10.255.0.250", e1["notes"])
+        self.assertNotIn("/opt/app/", e1["notes"])
         self.assertNotIn("\u2014", e1["notes"])
 
         # Create Nether portal (verify x8 twin) and End island (twin is None)

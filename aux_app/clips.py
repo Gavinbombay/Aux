@@ -627,7 +627,7 @@ class ClipStudioService:
         return count, total_declared
 
     def _try_a15_nvenc_final_pass(self, src_mp4: Path, work_dir: Path) -> Tuple[Optional[Path], Optional[Dict[str, Any]]]:
-        """Optional idle a15-rtx4060-01 media.nvenc.transcode/v1 final pass (<= 1.3 MiB raw, 0 WoL, fail-closed fallback)."""
+        """Optional idle gpu-nvenc-01 media.nvenc.transcode/v1 final pass (<= 1.3 MiB raw, 0 WoL, fail-closed fallback)."""
         diffuser_url = _validated_loopback_diffuser_url(self.cfg.diffuser_url)
         if not diffuser_url:
             return None, None
@@ -660,8 +660,8 @@ class ClipStudioService:
         if len(raw_mp4) < 128 or len(raw_mp4) > NVENC_MAX_RAW_BYTES:
             return None, None
 
-        # Check live A15 state right before dispatch (respects draining/gaming 100%, ZERO WoL!)
-        if not self._probe_diffuser_a15_active():
+        # Check live GPU worker state right before dispatch (respects draining/gaming 100%, ZERO WoL!)
+        if not self._probe_diffuser_nvenc_active():
             return None, None
 
         payload = json.dumps(
@@ -744,8 +744,8 @@ class ClipStudioService:
             return None, None
         return nvenc_path, probe
 
-    def _probe_diffuser_a15_active(self) -> bool:
-        """Read-only probe of Diffuser fleet workers to check if idle a15-rtx4060-01 NVENC lane is active."""
+    def _probe_diffuser_nvenc_active(self) -> bool:
+        """Read-only probe of Diffuser fleet workers to check if idle gpu-nvenc-01 NVENC lane is active."""
         diffuser_url = _validated_loopback_diffuser_url(self.cfg.diffuser_url)
         if not diffuser_url:
             return False
@@ -776,7 +776,7 @@ class ClipStudioService:
             wid = str(w.get("worker_id") or w.get("id") or "").strip().lower()
             caps_raw = w.get("capabilities") or []
             caps = [str(c).strip() for c in caps_raw if isinstance(c, str)]
-            if wid != "a15-rtx4060-01" and "media.nvenc.transcode/v1" not in caps:
+            if wid != "gpu-nvenc-01" and "media.nvenc.transcode/v1" not in caps:
                 continue
             if "media.nvenc.transcode/v1" not in caps:
                 continue
@@ -817,7 +817,7 @@ class ClipStudioService:
         return False
 
     def get_capabilities(self) -> Dict[str, Any]:
-        a15_active = self._probe_diffuser_a15_active()
+        nvenc_active = self._probe_diffuser_nvenc_active()
         return {
             "ok": True,
             "max_upload_bytes": MAX_CLIP_UPLOAD_BYTES,
@@ -846,9 +846,9 @@ class ClipStudioService:
                 for pid, spec in BUILTIN_SFX_SPECS.items()
             ],
             "nvenc_max_raw_bytes": NVENC_MAX_RAW_BYTES,
-            "diffuser_a15_active": a15_active,
-            "render_engine": "a15_nvenc" if a15_active else "nuc_ffmpeg",
-            "render_engine_label": "RTX 4060 Idle Turbo Ready" if a15_active else "NUC Fast Render",
+            "diffuser_nvenc_active": nvenc_active,
+            "render_engine": "a15_nvenc" if nvenc_active else "local_ffmpeg",
+            "render_engine_label": "Diffuser NVENC Turbo Ready" if nvenc_active else "Local Fast Render",
         }
 
     def get_templates(self) -> Dict[str, Any]:
@@ -2430,7 +2430,7 @@ class ClipStudioService:
 
             final_mp4 = out_tmp
             final_probe = out_probe
-            used_engine = "nuc_ffmpeg"
+            used_engine = "local_ffmpeg"
             nvenc_path, nvenc_probe = self._try_a15_nvenc_final_pass(out_tmp, work_dir)
             if nvenc_path is not None and nvenc_probe is not None:
                 final_mp4 = nvenc_path

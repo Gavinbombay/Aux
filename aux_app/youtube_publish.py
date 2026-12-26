@@ -343,7 +343,7 @@ class YouTubePublisher:
             return 409, {
                 "ok": False,
                 "error": "youtube_not_configured",
-                "message": "Ask a parent to finish the YouTube setup file on NUC first!",
+                "message": "Ask a parent to finish the YouTube setup file on the server first!",
             }
         ts = int(now_ts if now_ts is not None else time.time())
         code_verifier = secrets.token_urlsafe(48)

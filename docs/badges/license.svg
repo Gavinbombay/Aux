@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="143" height="20" role="img" aria-label="license: Apache 2.0">
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r"><rect width="143" height="20" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="63" height="20" fill="#2b2638"/>
+    <rect x="63" width="80" height="20" fill="#7c5ce6"/>
+    <rect width="143" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="31.5" y="14">license</text>
+    <text x="103.0" y="14">Apache 2.0</text>
+  </g>
+</svg>

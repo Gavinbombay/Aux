@@ -1,4 +1,4 @@
-"""Round 39 hermetic tests: Optional idle a15-rtx4060-01 media.nvenc.transcode/v1 final-pass offload (<=1.3 MiB, 0 WoL)."""
+"""Round 39 hermetic tests: Optional idle gpu-nvenc-01 media.nvenc.transcode/v1 final-pass offload (<=1.3 MiB, 0 WoL)."""
 
 from __future__ import annotations
 
@@ -177,7 +177,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
         auth_h = {"Cookie": f"aux_session={sid}", "X-CSRF-Token": csrf}
         cid = self._seed_clip()
 
-        # Prepare a real valid MP4 output for the mock A15 response
+        # Prepare a real valid MP4 output for the mock GPU Worker response
         a15_mp4 = self.root / "a15_out.mp4"
         _make_mp4(a15_mp4, duration=1.0)
         a15_b64 = base64.b64encode(a15_mp4.read_bytes()).decode("ascii")
@@ -192,7 +192,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                     {
                         "workers": [
                             {
-                                "worker_id": "a15-rtx4060-01",
+                                "worker_id": "gpu-nvenc-01",
                                 "state": "active",
                                 "capabilities": ["media.nvenc.transcode/v1"],
                                 "live_vram_free_mb": 6144,
@@ -236,7 +236,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
         auth_h = {"Cookie": f"aux_session={sid}", "X-CSRF-Token": csrf}
         cid = self._seed_clip()
 
-        # Case A: Draining A15 -> NEVER calls /v1/fleet/jobs or WoL!
+        # Case A: Draining GPU Worker -> NEVER calls /v1/fleet/jobs or WoL!
         job_calls = {"n": 0}
 
         def _fake_draining(req, timeout=10.0):
@@ -246,7 +246,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                     {
                         "workers": [
                             {
-                                "worker_id": "a15-rtx4060-01",
+                                "worker_id": "gpu-nvenc-01",
                                 "state": "draining",
                                 "capabilities": ["media.nvenc.transcode/v1"],
                             }
@@ -254,7 +254,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                     },
                 )
             job_calls["n"] += 1
-            raise AssertionError("Must NEVER dispatch job when A15 is draining")
+            raise AssertionError("Must NEVER dispatch job when GPU Worker is draining")
 
         with mock.patch("aux_app.clips._open_diffuser_no_redirect", side_effect=_fake_draining):
             st1, _, raw1 = self._http(
@@ -264,7 +264,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                 headers=auth_h,
             )
         self.assertEqual(st1, 201)
-        self.assertEqual(json.loads(raw1)["render_engine"], "nuc_ffmpeg")
+        self.assertEqual(json.loads(raw1)["render_engine"], "local_ffmpeg")
         self.assertEqual(job_calls["n"], 0)
 
         # Case B: Raw MP4 > NVENC_MAX_RAW_BYTES -> skips cleanly with ZERO Diffuser calls!
@@ -277,9 +277,9 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                     headers=auth_h,
                 )
         self.assertEqual(st2, 201)
-        self.assertEqual(json.loads(raw2)["render_engine"], "nuc_ffmpeg")
+        self.assertEqual(json.loads(raw2)["render_engine"], "local_ffmpeg")
 
-    def test_04_timeout_and_corrupt_b64_fall_back_seamlessly_to_nuc_ffmpeg(self) -> None:
+    def test_04_timeout_and_corrupt_b64_fall_back_seamlessly_to_local_ffmpeg(self) -> None:
         sid, csrf = self._unlock()
         auth_h = {"Cookie": f"aux_session={sid}", "X-CSRF-Token": csrf}
         cid = self._seed_clip()
@@ -287,7 +287,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
         active_workers = {
             "workers": [
                 {
-                    "worker_id": "a15-rtx4060-01",
+                    "worker_id": "gpu-nvenc-01",
                     "state": "active",
                     "capabilities": ["media.nvenc.transcode/v1"],
                     "live_vram_free_mb": 6144,
@@ -296,7 +296,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
             ]
         }
 
-        # A. Timeout on /v1/fleet/jobs -> fallback to nuc_ffmpeg
+        # A. Timeout on /v1/fleet/jobs -> fallback to local_ffmpeg
         def _fake_timeout(req, timeout=10.0):
             if req.full_url.endswith("/v1/fleet/workers"):
                 return _FakeUrlopenResp(200, active_workers)
@@ -310,9 +310,9 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                 headers=auth_h,
             )
         self.assertEqual(st_t, 201)
-        self.assertEqual(json.loads(raw_t)["render_engine"], "nuc_ffmpeg")
+        self.assertEqual(json.loads(raw_t)["render_engine"], "local_ffmpeg")
 
-        # B. Corrupt non-MP4 output_b64 (HLS text) -> rejected by magic check, fallback to nuc_ffmpeg
+        # B. Corrupt non-MP4 output_b64 (HLS text) -> rejected by magic check, fallback to local_ffmpeg
         bad_b64 = base64.b64encode(b"#EXTM3U\nhttp://evil.example/a\n" * 10).decode("ascii")
 
         def _fake_bad_magic(req, timeout=10.0):
@@ -328,9 +328,9 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                 headers=auth_h,
             )
         self.assertEqual(st_m, 201)
-        self.assertEqual(json.loads(raw_m)["render_engine"], "nuc_ffmpeg")
+        self.assertEqual(json.loads(raw_m)["render_engine"], "local_ffmpeg")
 
-        # C. Valid ftyp header with unplayable truncated body -> rejected by ffprobe, fallback to nuc_ffmpeg
+        # C. Valid ftyp header with unplayable truncated body -> rejected by ffprobe, fallback to local_ffmpeg
         fake_ftyp_b64 = base64.b64encode(b"\x00\x00\x00\x18ftypmp42" + (b"\x00" * 300)).decode("ascii")
 
         def _fake_bad_probe(req, timeout=10.0):
@@ -346,7 +346,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                 headers=auth_h,
             )
         self.assertEqual(st_p, 201)
-        self.assertEqual(json.loads(raw_p)["render_engine"], "nuc_ffmpeg")
+        self.assertEqual(json.loads(raw_p)["render_engine"], "local_ffmpeg")
 
 
     def test_05_non_loopback_diffuser_url_blocks_bearer_and_redirects(self) -> None:
@@ -354,7 +354,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
 
         bad_urls = (
             "https://evil.example",
-            "http://10.99.99.250:5820",
+            "http://10.255.0.250:5820",
             "http://attacker:pw@127.0.0.1:5820",
             "file:///etc/passwd",
             "ftp://127.0.0.1:5820",
@@ -385,8 +385,8 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
             with mock.patch("aux_app.clips._open_diffuser_no_redirect", side_effect=AssertionError("Must make 0 outbound calls")):
                 with mock.patch.object(type(bad_cfg), "read_diffuser_bearer", side_effect=AssertionError("Must not read bearer")):
                     caps = svc.get_capabilities()
-                    self.assertFalse(caps["diffuser_a15_active"])
-                    self.assertEqual(caps["render_engine"], "nuc_ffmpeg")
+                    self.assertFalse(caps["diffuser_nvenc_active"])
+                    self.assertEqual(caps["render_engine"], "local_ffmpeg")
                     nv_p, nv_pr = svc._try_a15_nvenc_final_pass(dummy_mp4, work_dir)
                     self.assertIsNone(nv_p)
                     self.assertIsNone(nv_pr)
@@ -421,7 +421,7 @@ class Round39NvencOffloadTestCase(unittest.TestCase):
                 }
             )
             rsvc = clips_mod.ClipStudioService(self.app.db, rcfg, self.app.vault)
-            self.assertFalse(rsvc._probe_diffuser_a15_active())
+            self.assertFalse(rsvc._probe_diffuser_nvenc_active())
         finally:
             rsrv.shutdown()
             rsrv.server_close()

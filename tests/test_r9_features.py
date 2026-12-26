@@ -244,11 +244,11 @@ class Round9FeaturesTestCase(unittest.TestCase):
         self.assertTrue(json.loads(r_bad)["blocked"])
 
         # Scrubs CR/LF, dashes, private IP, MAC, and Unix paths
-        dirty = "Episode\r\nNote\u2014check 10.99.99.250 aa:bb:cc:dd:ee:ff /srv/aux-studio/secret win!"
+        dirty = "Episode\r\nNote\u2014check 10.255.0.250 aa:bb:cc:dd:ee:ff /opt/app/aux-studio/secret win!"
         c_sc, _, r_sc = self._req("POST", "/api/aux/youtube/pin-idea", {"text": dirty}, headers=hdrs)
         self.assertEqual(c_sc, 201)
         stmt = json.loads(r_sc)["item"]["statement"]
-        for forbidden in ("\r", "\n", "\u2014", "\u2013", "10.99.99.250", "aa:bb:cc:dd:ee:ff", "/srv/"):
+        for forbidden in ("\r", "\n", "\u2014", "\u2013", "10.255.0.250", "aa:bb:cc:dd:ee:ff", "/opt/app/"):
             self.assertNotIn(forbidden, stmt)
         self.assertIn("Episode", stmt)
         self.assertIn("win!", stmt)

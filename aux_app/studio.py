@@ -88,7 +88,7 @@ VOICE_FX_FILTER_GRAPHS: Dict[str, str] = {
 
 VALID_VIZ_ASPECTS = frozenset({"16:9", "9:16"})
 VALID_VIZ_MODES = frozenset({"bars", "wave"})
-ALLOWED_SSH_HOSTS = {"echo": "echo", "warp": "warp"}
+ALLOWED_SSH_HOSTS = {"gpu-worker-01": "gpu-worker-01", "gpu-worker-02": "gpu-worker-02"}
 BUSY_HTTP_STATUSES = frozenset({409, 429, 503})
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 

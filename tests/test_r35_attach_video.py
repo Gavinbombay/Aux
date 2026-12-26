@@ -287,9 +287,9 @@ class Round35AttachVideoTestCase(unittest.TestCase):
         draining = {
             "workers": [
                 {
-                    "worker_id": "a15-rtx4060-01",
+                    "worker_id": "gpu-nvenc-01",
                     "state": "draining",
-                    "ip": "10.99.99.246",
+                    "ip": "10.255.0.246",
                     "capabilities": ["media.nvenc.transcode/v1"],
                     "live_vram_free_mb": 7000,
                 }
@@ -299,14 +299,14 @@ class Round35AttachVideoTestCase(unittest.TestCase):
             st1, _, raw1 = self._http("GET", "/api/aux/clips/capabilities", headers=hdrs)
             self.assertEqual(st1, 200)
             d1 = json.loads(raw1)
-            self.assertFalse(d1["diffuser_a15_active"])
-            self.assertEqual(d1["render_engine_label"], "NUC Fast Render")
-            self.assertNotIn("10.99.99.246", raw1.decode("utf-8"))
+            self.assertFalse(d1["diffuser_nvenc_active"])
+            self.assertEqual(d1["render_engine_label"], "Local Fast Render")
+            self.assertNotIn("10.255.0.246", raw1.decode("utf-8"))
 
         active = {
             "workers": [
                 {
-                    "worker_id": "a15-rtx4060-01",
+                    "worker_id": "gpu-nvenc-01",
                     "state": "active",
                     "capabilities": ["media.nvenc.transcode/v1"],
                     "live_vram_free_mb": 6144,
@@ -318,8 +318,8 @@ class Round35AttachVideoTestCase(unittest.TestCase):
             st2, _, raw2 = self._http("GET", "/api/aux/clips/capabilities", headers=hdrs)
             self.assertEqual(st2, 200)
             d2 = json.loads(raw2)
-            self.assertTrue(d2["diffuser_a15_active"])
-            self.assertEqual(d2["render_engine_label"], "RTX 4060 Idle Turbo Ready")
+            self.assertTrue(d2["diffuser_nvenc_active"])
+            self.assertEqual(d2["render_engine_label"], "Diffuser NVENC Turbo Ready")
 
 
 if __name__ == "__main__":

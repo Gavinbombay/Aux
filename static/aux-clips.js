@@ -124,9 +124,9 @@
       max_upload_bytes: CLIP_MAX_FILE_BYTES,
       chunk_bytes: CLIP_DEFAULT_CHUNK_BYTES,
       max_segments: CLIP_MAX_SEGMENTS,
-      diffuser_a15_active: false,
-      render_engine: "nuc_ffmpeg",
-      render_engine_label: "NUC Fast Render",
+      diffuser_nvenc_active: false,
+      render_engine: "local_ffmpeg",
+      render_engine_label: "Local Fast Render",
     },
     lastResult: null,
   };
@@ -1071,11 +1071,11 @@
         max_sfx_hits: Number(res.data.max_sfx_hits || CLIP_MAX_SFX_HITS),
         max_captions: Number(res.data.max_captions || CLIP_MAX_CAPTIONS),
         max_caption_png_bytes: Number(res.data.max_caption_png_bytes || CLIP_MAX_CAPTION_PNG_BYTES),
-        diffuser_a15_active: Boolean(res.data.diffuser_a15_active),
-        render_engine: String(res.data.render_engine || "nuc_ffmpeg"),
+        diffuser_nvenc_active: Boolean(res.data.diffuser_nvenc_active),
+        render_engine: String(res.data.render_engine || "local_ffmpeg"),
         render_engine_label: String(
           res.data.render_engine_label ||
-          (res.data.diffuser_a15_active ? "RTX 4060 Idle Turbo Ready" : "NUC Fast Render")
+          (res.data.diffuser_nvenc_active ? "Diffuser NVENC Turbo Ready" : "Local Fast Render")
         ),
         builtin_sfx: Array.isArray(res.data.builtin_sfx) ? res.data.builtin_sfx : null,
       });
@@ -1188,10 +1188,10 @@
   function syncCapabilitiesBadge() {
     const el = document.getElementById("clipEnginePill");
     if (!el) return;
-    const isTurbo = Boolean(clipState.capabilities.diffuser_a15_active);
+    const isTurbo = Boolean(clipState.capabilities.diffuser_nvenc_active);
     const label = scrubLabel(
       clipState.capabilities.render_engine_label ||
-      (isTurbo ? "RTX 4060 Idle Turbo Ready" : "NUC Fast Render"),
+      (isTurbo ? "Diffuser NVENC Turbo Ready" : "Local Fast Render"),
       40
     );
     el.textContent = label;

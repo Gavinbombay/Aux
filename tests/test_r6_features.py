@@ -337,7 +337,7 @@ class Round6FeaturesTestCase(unittest.TestCase):
             self.assertNotIn("\u2014", readme)
             self.assertNotIn("\u2013", readme)
             self.assertNotIn("/var/lib/", readme)
-            self.assertNotIn("/srv/", readme)
+            self.assertNotIn("/opt/app/", readme)
             self.assertIn("0:00 Intro", readme)
             self.assertIn("0:45 Boss Chorus Drop", readme)
             self.assertIn("Watch me dodge the Warden", readme)

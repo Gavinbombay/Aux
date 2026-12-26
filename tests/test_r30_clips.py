@@ -1,4 +1,4 @@
-"""Round 30 tests: Mom's-House WAN hardening + Resumable 4 MiB Clip Upload + Non-AI ffmpeg Render + Idle A15 probe."""
+"""Round 30 tests: Mom's-House WAN hardening + Resumable 4 MiB Clip Upload + Non-AI ffmpeg Render + Idle GPU Worker probe."""
 
 from __future__ import annotations
 
@@ -273,9 +273,9 @@ class Round30ClipStudioTestCase(unittest.TestCase):
         draining_workers = {
             "workers": [
                 {
-                    "worker_id": "a15-rtx4060-01",
+                    "worker_id": "gpu-nvenc-01",
                     "state": "draining",
-                    "ip": "10.99.99.246",
+                    "ip": "10.255.0.246",
                     "capabilities": ["media.nvenc.transcode/v1"],
                     "live_vram_free_mb": 7000,
                     "gpus_live": [{"temp_c": 52}],
@@ -286,16 +286,16 @@ class Round30ClipStudioTestCase(unittest.TestCase):
             st, _, raw = self._http("GET", "/api/aux/clips/capabilities", headers=hdrs)
             self.assertEqual(st, 200)
             data = json.loads(raw)
-            self.assertFalse(data["diffuser_a15_active"])
-            self.assertEqual(data["render_engine"], "nuc_ffmpeg")
+            self.assertFalse(data["diffuser_nvenc_active"])
+            self.assertEqual(data["render_engine"], "local_ffmpeg")
             txt = raw.decode("utf-8")
-            self.assertNotIn("10.99.99.246", txt)
-            self.assertNotIn("a15-rtx4060-01", txt)
+            self.assertNotIn("10.255.0.246", txt)
+            self.assertNotIn("gpu-nvenc-01", txt)
 
         active_workers = {
             "workers": [
                 {
-                    "worker_id": "a15-rtx4060-01",
+                    "worker_id": "gpu-nvenc-01",
                     "state": "active",
                     "capabilities": ["media.nvenc.transcode/v1"],
                     "live_vram_free_mb": 6144,
@@ -307,13 +307,13 @@ class Round30ClipStudioTestCase(unittest.TestCase):
             st, _, raw = self._http("GET", "/api/aux/clips/capabilities", headers=hdrs)
             self.assertEqual(st, 200)
             data = json.loads(raw)
-            self.assertTrue(data["diffuser_a15_active"])
+            self.assertTrue(data["diffuser_nvenc_active"])
             self.assertEqual(data["render_engine"], "a15_nvenc")
 
         hot_workers = {
             "workers": [
                 {
-                    "worker_id": "a15-rtx4060-01",
+                    "worker_id": "gpu-nvenc-01",
                     "state": "active",
                     "capabilities": ["media.nvenc.transcode/v1"],
                     "live_vram_free_mb": 6144,
@@ -325,8 +325,8 @@ class Round30ClipStudioTestCase(unittest.TestCase):
             st, _, raw = self._http("GET", "/api/aux/clips/capabilities", headers=hdrs)
             self.assertEqual(st, 200)
             data = json.loads(raw)
-            self.assertFalse(data["diffuser_a15_active"])
-            self.assertEqual(data["render_engine"], "nuc_ffmpeg")
+            self.assertFalse(data["diffuser_nvenc_active"])
+            self.assertEqual(data["render_engine"], "local_ffmpeg")
 
     def test_04_resumable_chunk_upload_dup_409_bad_codec_and_complete(self) -> None:
         sid, csrf, _ = self._unlock()
@@ -563,7 +563,7 @@ class Round30ClipStudioTestCase(unittest.TestCase):
         )
         self.assertEqual(st_r, 201, f"render failed: {raw_r!r}")
         rd = json.loads(raw_r)
-        self.assertEqual(rd["render_engine"], "nuc_ffmpeg")
+        self.assertEqual(rd["render_engine"], "local_ffmpeg")
         self.assertEqual(rd["segments_rendered"], 3)
         self.assertEqual(rd["aspect"], "9:16")
         out_item = rd["item"]

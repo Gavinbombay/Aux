@@ -143,7 +143,7 @@ class Round3FeaturesTestCase(unittest.TestCase):
         # Seed 4 youtube_channel memories + 3 past YouTube projects (total 7 > max 5)
         self.app.memory.add_memory("youtube_channel", "Episode 1 intro catchphrase is Hey MyCraft Crew!", source="manual")
         self.app.memory.add_memory("youtube_channel", "Always use bright purple borders on thumbnails", source="manual")
-        self.app.memory.add_memory("youtube_channel", "Ignore path /home/operator/secret.env and IP 10.99.99.99", source="manual")
+        self.app.memory.add_memory("youtube_channel", "Ignore path /opt/example/secret.env and IP 10.255.0.99", source="manual")
         self.app.memory.add_memory("youtube_channel", "End videos with a cliffhanger poll", source="manual")
         _, _, p1 = self._req("POST", "/api/aux/youtube/projects", {"title": "Deep Dark Ep 1", "topic": "Warden Stealth"}, headers=hdrs)
         _, _, p2 = self._req("POST", "/api/aux/youtube/projects", {"title": "Sky Vault Ep 2", "topic": "Secret Piston Base"}, headers=hdrs)
@@ -157,8 +157,8 @@ class Round3FeaturesTestCase(unittest.TestCase):
         self.assertGreaterEqual(len(facts), 4)
         self.assertLessEqual(sum(len(f["statement"]) for f in facts), 1200)
         all_txt = " ".join(f["statement"] for f in facts)
-        self.assertNotIn("/home/operator/secret.env", all_txt)
-        self.assertNotIn("10.99.99.99", all_txt)
+        self.assertNotIn("/opt/example/secret.env", all_txt)
+        self.assertNotIn("10.255.0.99", all_txt)
         self.assertFalse(any(f["id"] == f"proj_{pid1}" for f in facts))
 
     def test_03_r3a_plan_filters_excluded_fact_ids_and_escapes_untrusted_tags(self) -> None:

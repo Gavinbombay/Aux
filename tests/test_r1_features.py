@@ -230,7 +230,7 @@ class Round1FeaturesTestCase(unittest.TestCase):
                 return (
                     (
                         "<think>secret thought</think>"
-                        "Awesome idea \u2014 let us check /home/operator/secret.txt and 10.99.99.250 with Bearer abcdefghijklmnopqrstuvwxyz123456!"
+                        "Awesome idea \u2014 let us check /opt/example/secret.txt and 10.255.0.250 with Bearer abcdefghijklmnopqrstuvwxyz123456!"
                     ).encode("utf-8")
                 )
 
@@ -299,8 +299,8 @@ class Round1FeaturesTestCase(unittest.TestCase):
         self.assertNotIn("AUX_PLUGIN_KEY", captured["env"])
         self.assertNotIn("\u2014", out)
         self.assertNotIn("secret thought", out)
-        self.assertNotIn("/home/operator/secret.txt", out)
-        self.assertNotIn("10.99.99.250", out)
+        self.assertNotIn("/opt/example/secret.txt", out)
+        self.assertNotIn("10.255.0.250", out)
         self.assertNotIn("abcdefghijklmnopqrstuvwxyz123456", out)
 
     def test_04_codex_sandbox_rejects_symlink_and_nonempty_dir(self) -> None:

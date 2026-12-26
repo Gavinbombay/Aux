@@ -73,10 +73,10 @@ def build_codex_clean_env(codex_home: str) -> Dict[str, str]:
         if val is not None:
             env[key] = val
     env.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
-    env.setdefault("HOME", "/home/operator")
+    env.setdefault("HOME", str(Path.home()))
     env.setdefault("LANG", "C.UTF-8")
     env.setdefault("TMPDIR", "/tmp")
-    env["CODEX_HOME"] = codex_home or "/home/operator/.codex"
+    env["CODEX_HOME"] = codex_home or str(Path.home() / ".codex")
     return env
 
 
